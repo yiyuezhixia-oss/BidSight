@@ -1,4 +1,4 @@
-import {diagrams, setupStory} from './story.js';
+import {principle, roles, incentive, setupStory} from './story.js';
 const $ = selector => document.querySelector(selector);
 const main = $('#main');
 const modal = $('dialog');
@@ -19,15 +19,11 @@ const nameOf = (task,hs) => task.boq.find(item=>item.hs===hs).name;
 const accuracy = row => row.total ? pct(row.hits/row.total) : '暂无成绩';
 const nav = (hash,label) => `<a href="#${hash}" class="link">${label} →</a>`;
 let state, selection, noticeTimer;
-let marketTab='全部线索', category='', taskTab='全部任务';
+let marketTab='全部线索', category='', region='', minScore=0, sortBy='', taskTab='全部任务';
 const portable=document.documentElement.hasAttribute('data-portable');
-let preview,loading=portable,unavailable=false;
 const browserRuntime=portable?import('./browser.js').then(module=>module.start()):null;
 
 async function api(path,body){
-  if(loading&&preview&&path==='weights')return preview.weights;
-  if(loading&&preview&&path.startsWith('awards/'))return preview.awards[path.split('/')[1].split('?')[0]];
-  if(loading&&path!=='state')throw Error(unavailable?'当前为只读预览，请刷新重试':'正在启动 Python 引擎，稍后即可操作');
   if(portable)return (await browserRuntime)(path,body);
   const response=await fetch('/api/'+path, body===undefined?{}:{
     method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)
@@ -51,7 +47,7 @@ function show(content){
 }
 
 function home(){
-  main.innerHTML=`${diagrams}<section class="chapter"><div class="inside"><div class="tag">04　/　BITTENSOR　·　拟建预测子网</div>
+  main.innerHTML=`${principle}${roles}${incentive}<section class="chapter"><div class="inside"><div class="tag">05　/　BITTENSOR　·　拟建预测子网</div>
     <div class="row space"><h2>从一份招标清单到一条采购线索</h2>${nav('rules','子网机制')}</div>
     <div class="portals">
     <a href="#market"><small>01　BUYER</small><h2>买家市场 ↗</h2><p>比较历史命中率，解锁需求方和预计进口量。</p></a>
@@ -66,29 +62,81 @@ function home(){
 function orders(){
   main.innerHTML=`<div class="tag">BUYER　/　我的采购</div>
   <div class="row"><div><h2>已购买的预测</h2><p>当前余额 ${state.balance} 积分　·　${state.orders.length} 笔订单</p></div>${nav('market','购买新预测')}</div>
-  ${table(['项目','中标需求方','需求物','预测量','支出','状态','交付'],state.orders.map((item,index)=>{
+  ${table(['项目','中标需求方','行业 / 需求物','预测量','支出','状态','交付'],state.orders.map((item,index)=>{
     const task=findTask(item.task);
-    return [project(task),item.winner,nameOf(task,item.hs),item.tier+' TEU',item.price+' 积分',stages[task.stage],button('order','查看详情 →','',index)];
+    return [project(task),item.winner,item.sector+`<small>${nameOf(task,item.hs)} · HS ${item.hs}</small>`,item.tier+' TEU',item.price+' 积分',stages[task.stage],button('order','查看交付文档 →','',index)];
   }))}
-  ${state.orders.length?'':'<p>到买家市场按品类选购，解锁的线索会保存在这里。</p>'}`;
+  ${state.orders.length?'':'<p>到买家市场按行业选购，解锁的线索会保存在这里。</p>'}`;
 }
 
-function delivery(lead){
-  const task=findTask(lead.task);
-  const goods=task.boq.find(item=>item.hs===lead.hs);
-  const actual=task.actual?.[lead.hs];
-  const fields=[
-    ['中标需求方',lead.winner],['需求物',goods.name+' · HS '+goods.hs],
-    ['招标清单需求',goods.quantity+' '+goods.unit],['预计海运进口量',lead.tier+' TEU　·　置信度 '+lead.p+'%'],
-    ['项目地区',task.state+' · 美国'],['合同金额',money(task.amount)],
-    ['矿工预判中标方',lead.bidder||'早期样本未记录'],['中标公告时间',stamp(task.awarded)],
-    ['预测提交时间',stamp(lead.at)],['采购联系邮箱（演示）',lead.contact],
-    ['订单时间',stamp(lead.bought)],['提单核定',actual==null?'待核验':actual+' TEU']
-  ];
-  show(`<div class="tag">已交付　/　${lead.task}</div><h2>${task.title}</h2>
-    <p>${uid(lead.uid)}　·　${lead.price} 演示积分　·　${stages[task.stage]}</p>
-    <div class="details">${fields.map(([name,value])=>`<div><small>${name}</small><strong>${value}</strong></div>`).join('')}</div>
-    <div class="controls"><p>演示企业及邮箱，仅用于体验</p>${task.results?button('orderReport','查看核验结果','',task.id+'/'+lead.uid):''}${button('orders','前往我的采购 →','primary')}</div>`);
+let currentReport=null;
+function documentView(key){
+  const lead=state.leads.find(item=>item.key===key)||state.orders.find(item=>item.key===key);
+  if(!lead){main.innerHTML='<p class="space">未找到已解锁的线索。</p>';return}
+  main.innerHTML=`<div class="row"><div class="tag">DELIVERY　/　交付文档</div>${nav('orders','我的采购')}</div>
+    <p class="space" id="docState">正在整理交付文档…</p>`;
+  api('report/'+key,{}).then(report=>{
+    if(location.hash!=='#doc/'+key)return;
+    currentReport=report;
+    $('#docState').outerHTML=docHtml(report);
+  }).catch(error=>{
+    const box=$('#docState');
+    if(box) box.outerHTML=`<div class="flow space">${escapeText(error.message)}</div><div class="controls">${button('doc','重新生成','primary',key)}</div>`;
+  });
+}
+
+function docHtml(report){
+  const task=findTask(report.task);
+  const miner=state.miners.find(row=>row.uid===report.miner.uid);
+  const actual=task.actual?.[report.item.hs];
+  const news=report.news.length
+    ? `<ol class="refs">${report.news.map(item=>`<li><a href="${escapeText(item.link)}" target="_blank" rel="noopener">${escapeText(item.title)}</a><small>${escapeText(item.source||report.news_source.provider)}　·　${escapeText(item.date)}</small></li>`).join('')}</ol>`
+    : '<p>未取得可引用的行业新闻，本文件不含新闻部分。</p>';
+  return `<div class="docLayout"><article class="paper">
+      <small>BidSight 交付文档　·　${report.task}　·　${stamp(report.generated)}</small>
+      <h2>${escapeText(report.sector)}采购预测</h2>
+      <h3>结论</h3>
+      <div class="details">${[['中标需求方',report.winner],['需求物',report.item.name+' · HS '+report.item.hs],
+        ['招标工程量',report.item.quantity+' '+report.item.unit],['预计海运进口量',report.tier+' TEU　·　置信度 '+report.p+'%'],
+        ['项目',report.project.title+'　·　'+report.project.state],['合同金额',money(report.project.amount)],
+        ['矿工预判中标方',report.miner.bidder||'早期样本未记录'],['预测提交时间',stamp(report.miner.at)],
+        ['提单核定',actual==null?'待核验':actual+' TEU']].map(([name,value])=>`<div><small>${name}</small><strong>${escapeText(value)}</strong></div>`).join('')}</div>
+      <h3>调研结果</h3><ul>${report.findings.map(item=>`<li>${escapeText(item.text)}<small>依据：${escapeText(item.basis)}</small></li>`).join('')}</ul>
+      <h3>推断过程</h3><ol>${report.reasoning.map(item=>`<li><strong>${escapeText(item.step)}</strong>${escapeText(item.text)}</li>`).join('')}</ol>
+      <h3>矿工调研说明</h3><p>${report.miner.note?escapeText(report.miner.note):'该预测未附调研说明。'}</p>
+      <h3>行业新闻</h3>${news}
+      <p class="fine">本文件由 ${escapeText(report.model)} 依据招标清单、矿工密封说明和公开新闻标题整理，不新增材料之外的事实。新闻为外部来源，平台不为其内容背书。预测在提单核验前不构成对实际进口量的保证。</p>
+      <p class="fine">SHA-256　${report.hash}</p>
+    </article>
+    <aside class="side">
+      <h3>交付说明</h3>
+      <p>${escapeText(report.note)}</p>
+      <div class="details">${[['预测者','UID '+report.miner.uid],['历史命中率',accuracy(miner)+'　·　'+miner.total+' 条已核验'],
+        ['支付',report.price+' 演示积分'],['解锁时间',stamp(report.bought)],['采购联系邮箱（演示）',report.contact]]
+        .map(([name,value])=>`<div><small>${name}</small><strong>${escapeText(value)}</strong></div>`).join('')}</div>
+      <div class="controls">${button('docDownload','下载 Markdown','',report.key)}${button('print','打印 / 另存 PDF')}</div>
+      ${task.results?`<div class="controls">${button('orderReport','查看核验结果 →','link',task.id+'/'+report.miner.uid)}</div>`:''}
+    </aside></div>`;
+}
+
+function markdown(report){
+  return [`# ${report.sector}采购预测`,'',
+    `BidSight 交付文档 · ${report.task} · ${stamp(report.generated)}`,'',
+    '## 交付说明',report.note,'',
+    '## 结论',
+    `- 中标需求方：${report.winner}`,
+    `- 需求物：${report.item.name}（HS ${report.item.hs}）`,
+    `- 招标工程量：${report.item.quantity} ${report.item.unit}`,
+    `- 预计海运进口量：${report.tier} TEU，置信度 ${report.p}%`,
+    `- 项目：${report.project.title} · ${report.project.state} · ${money(report.project.amount)}`,
+    `- 矿工预判中标方：${report.miner.bidder||'未记录'}`,
+    `- 预测者：UID ${report.miner.uid}，提交时间 ${stamp(report.miner.at)}`,
+    `- 采购联系邮箱（演示）：${report.contact}`,'',
+    '## 调研结果',...report.findings.map(item=>`- ${item.text}（依据：${item.basis}）`),'',
+    '## 推断过程',...report.reasoning.map((item,index)=>`${index+1}. ${item.step}：${item.text}`),'',
+    '## 矿工调研说明',report.miner.note||'该预测未附调研说明。','',
+    '## 行业新闻',...(report.news.length?report.news.map(item=>`- [${item.title}](${item.link})　${item.source}　${item.date}`):['未取得可引用的行业新闻。']),'',
+    `SHA-256 ${report.hash}`].join('\n');
 }
 
 function evidence(){
@@ -153,10 +201,29 @@ function outcome(result){
 
 function market(){
   const leads=state.leads;
-  const owned=leads.filter(lead=>lead.winner);
-  const categories=new Map(leads.map(lead=>[lead.hs,nameOf(findTask(lead.task),lead.hs)]));
-  const rows=leads.map((lead,index)=>({...lead,index})).filter(lead=>
-    (!category||lead.hs===category)&&(marketTab==='全部线索'||lead.winner)).sort((first,second)=>second.task.localeCompare(first.task)||first.hs.localeCompare(second.hs)||second.price-first.price);
+  const owned=leads.filter(lead=>lead.unlocked);
+  const enriched=leads.map((lead,index)=>{
+    const task=findTask(lead.task);
+    const miner=state.miners.find(row=>row.uid===lead.uid);
+    return {lead,index,task,miner,region:'美国 · '+task.state,sector:lead.sector,
+      rate:miner.total?miner.hits/miner.total:null};
+  });
+  const regions=[...new Set(enriched.map(item=>item.region))];
+  const sectors=[...new Set(enriched.map(item=>item.sector))];
+  const byDefault=(first,second)=>second.lead.task.localeCompare(first.lead.task)||
+    first.sector.localeCompare(second.sector,'zh-CN')||second.lead.price-first.lead.price;
+  const order={
+    '':byDefault,
+    'score-desc':(first,second)=>(second.rate??-1)-(first.rate??-1)||byDefault(first,second),
+    'score-asc':(first,second)=>(first.rate??2)-(second.rate??2)||byDefault(first,second),
+    region:(first,second)=>first.region.localeCompare(second.region,'zh-CN')||byDefault(first,second),
+    sector:(first,second)=>first.sector.localeCompare(second.sector,'zh-CN')||byDefault(first,second)
+  };
+  const rows=enriched.filter(item=>(!category||item.sector===category)&&(!region||item.region===region)&&
+    (!minScore||(item.rate!==null&&item.rate>=minScore))&&(marketTab==='全部线索'||item.lead.unlocked))
+    .sort(order[sortBy]||byDefault);
+  const choice=(id,label,current,options)=>`<select id="${id}" aria-label="${label}">${options.map(([value,text])=>
+    `<option value="${value}" ${String(current)===String(value)?'selected':''}>${text}</option>`).join('')}</select>`;
   main.innerHTML=`<div class="row" style="margin-bottom:20px"><h2>买家市场</h2>${nav('orders','我的采购')}</div><div class="stats">
     ${card('新中标项目',new Set(leads.map(item=>item.task)).size,'个')}
     ${card('待核验线索',leads.length,'条')}
@@ -164,26 +231,30 @@ function market(){
     ${card('可用积分',state.balance,'演示积分')}
   </div>
   <div class="row"><div class="tools"><h2>采购机会</h2><div class="tabs">${['全部线索','已解锁'].map(tab=>button('marketTab',tab,marketTab===tab?'active':'',tab)).join('')}</div></div>
-    <div class="tools"><select id="filter" aria-label="筛选品类"><option value="">全部品类</option>${[...categories].map(([hs,name])=>`<option value="${hs}" ${category===hs?'selected':''}>${name}</option>`).join('')}</select>${button('refresh','刷新')}</div>
+    <div class="tools">${choice('region','筛选国家地区',region,[['','全部国家地区'],...regions.map(name=>[name,name])])}
+      ${choice('filter','筛选商品类别',category,[['','全部商品类别'],...sectors.map(name=>[name,name])])}
+      ${choice('score','筛选评分',minScore,[['','全部评分'],[.6,'评分 60% 及以上'],[.4,'评分 40% 及以上']])}
+      ${choice('sort','排序',sortBy,[['','默认排序'],['score-desc','评分 高 → 低'],['score-asc','评分 低 → 高'],['region','国家地区'],['sector','商品类别']])}
+      ${button('refresh','刷新')}</div>
   </div>
-  ${table(['中标项目','采购品类','预测者','历史命中率','预测进口量','状态','站内交付'],rows.map(lead=>{
-    const task=findTask(lead.task);
-    const miner=state.miners.find(row=>row.uid===lead.uid);
-    return [project(task),nameOf(task,lead.hs)+`<small>HS ${lead.hs}</small>`,uid(lead.uid),
+  ${table(['国家地区','商品类别','预测者','评分','预测进口量','状态','站内交付'],rows.map(item=>{
+    const {lead,task,miner}=item;
+    return [`<strong>${item.region.split(' · ')[0]}</strong><small>${task.state}</small>`,
+      `<strong>${lead.sector}</strong><small>具体品类与 HS 交付后可见</small>`,uid(lead.uid),
       accuracy(miner)+`<small>${miner.total} 条已核验</small>`,
-      lead.winner?`<strong>${lead.tier} TEU</strong><small>置信度 ${lead.p}%</small>`:'<span class="muted">•••　未解锁</span>',
-      stages.awarded,button('lead',lead.winner?'查看线索':lead.price+' 积分购买',lead.winner?'':'primary',lead.index)];
+      lead.unlocked?`<strong>${lead.tier} TEU</strong><small>置信度 ${lead.p}%</small>`:'<span class="muted">•••　未解锁</span>',
+      stages[task.stage],button('lead',lead.unlocked?'查看交付文档':lead.price+' 积分购买',lead.unlocked?'':'primary',item.index)];
   }))}
-  <p>线索仅在中标后、核验前开放。核验完成后可在公开成绩中免费查看。</p>`;
+  <p>国家地区、商品类别和评分始终显示，筛选和排序只改变行顺序。具体品类、HS 编码、预计进口量、调研结果和推断过程在解锁后以文档交付。线索仅在中标后、核验前开放，核验完成后可在公开成绩中免费查看。</p>`;
 }
 
 function leadDialog(index){
   const lead=state.leads[index], task=findTask(lead.task);
-  if(lead.winner) return delivery(lead);
-  show(`<div class="tag">BUYER　/　采购线索</div><h2>${nameOf(task,lead.hs)}</h2>
-    <p>${task.title}　·　HS ${lead.hs}　·　${uid(lead.uid)}</p>
-    <div class="flow space">中标需求方 · 需求物 · 采购邮箱（演示） · 预测进口量 · 置信度 · 提交时间</div>
-    <p class="space">该预测尚未核验。使用演示积分解锁，不涉及真实付款。</p>
+  if(lead.unlocked) return navigate('doc/'+lead.key);
+  show(`<div class="tag">BUYER　/　采购线索</div><h2>${lead.sector}</h2>
+    <p>${task.title}　·　${uid(lead.uid)}</p>
+    <div class="flow space">中标需求方 · 具体品类与 HS · 预计进口量 · 置信度 · 调研结果 · 推断过程 · 行业新闻</div>
+    <p class="space">交付物是一份文档。该预测尚未核验，使用演示积分解锁，不涉及真实付款。</p>
     <div class="controls"><p>余额 ${state.balance} 积分</p>${button('buy','确认购买 · '+lead.price+' 积分','primary',index)}</div>`);
 }
 
@@ -210,6 +281,8 @@ function predictor(task,draft){
         `<select aria-label="${item.name}进口量">${state.tiers.map(value=>`<option ${answer?.tier===value?'selected':''}>${value}</option>`).join('')}</select>`,
         `<input type="range" aria-label="${item.name}置信度" min="0" max="100" step="5" value="${answer?.p??50}"><output>${answer?.p??50}%</output>`];
     }))}
+    <p style="margin:16px 0 6px">调研说明　·　密封保存，买方解锁后随交付文档提供</p>
+    <textarea id="note" maxlength="1500" aria-label="调研说明" placeholder="写下推断依据：看了哪些数据、为什么取这个档位。">${escapeText(draft?.note||'')}</textarea>
     <div class="controls"><p>${draft?draft.model+'　·　可调整后提交':'勾选参与预测的品类'}</p>${button('submit','密封提交预测','primary',task.id)}</div>`);
 }
 
@@ -299,16 +372,15 @@ function render(){
   const [page='home',id]=(location.hash.slice(1)||'home').split('/');
   document.documentElement.classList.toggle('story',page==='home');
   $('#banner').hidden=page!=='home';
-  $('#account').textContent=loading?(unavailable?'只读预览 · 刷新重试':'预览 · 引擎加载中'):(portable?'浏览器演示':'本地演示')+'　/　UID '+state.uid;
+  $('#account').textContent=(portable?'浏览器演示':'本地演示')+'　/　UID '+state.uid;
   document.querySelectorAll('nav a').forEach(link=>link.classList.toggle('active',link.hash==='#'+(page==='report'?'verify':page)));
   if(page==='report'&&findTask(id)?.results) detail(findTask(id),selection);
+  else if(page==='doc') documentView(id);
   else ({__proto__:null,home,market,orders,evidence,tasks,verify:validators,scores,rules}[page]||home)();
 }
 
 async function refresh(){
   state=await api('state');
-  if(loading&&preview)modal.close();
-  loading=false;
   render();
 }
 
@@ -322,7 +394,8 @@ function navigate(hash){
 window.addEventListener('hashchange',()=>{if(state){modal.close();render();window.scrollTo(0,0)}});
 document.addEventListener('change',event=>{
   if(event.target.id==='keyword')loadAwards(false);
-  if(event.target.id==='filter'){category=event.target.value;market()}
+  const apply={filter:value=>category=value,region:value=>region=value,score:value=>minScore=Number(value),sort:value=>sortBy=value};
+  if(apply[event.target.id]){apply[event.target.id](event.target.value);market()}
 });
 document.addEventListener('input',event=>{
   if($('#outcome')&&event.target.closest('dialog'))$('#outcome').replaceChildren();
@@ -344,7 +417,16 @@ async function act(action,id){
     return;
   }
   if(action==='orders')return navigate('orders');
-  if(action==='order')return delivery(state.orders[id]);
+  if(action==='order')return navigate('doc/'+state.orders[id].key);
+  if(action==='doc')return documentView(id);
+  if(action==='docDownload'){
+    const file=new Blob([markdown(currentReport)],{type:'text/markdown'});
+    const anchor=document.createElement('a');
+    anchor.href=URL.createObjectURL(file);anchor.download=currentReport.task+'-'+currentReport.key+'.md';anchor.click();
+    setTimeout(()=>URL.revokeObjectURL(anchor.href),2000);
+    return;
+  }
+  if(action==='print')return window.print();
   if(action==='cases'){
     const result=await api('evidence-test');
     show(`<div class="tag">验证器自检　/　合成提单</div>
@@ -369,11 +451,9 @@ async function act(action,id){
   if(action==='lead') return leadDialog(id);
   if(action==='buy'){
     const lead=state.leads[id];
-    await api(`unlock/${lead.task}/${lead.uid}/${lead.hs}`,{price:lead.price});
+    await api('unlock/'+lead.key,{price:lead.price});
     await refresh();
-    const index=state.leads.findIndex(item=>item.task===lead.task&&item.uid===lead.uid&&item.hs===lead.hs);
-    if(index>=0) leadDialog(index); else modal.close();
-    return;
+    return navigate('doc/'+lead.key);
   }
   if(action==='new') return show(`<div class="tag">OWNER　/　出题</div><h2>发布演示任务</h2>
     <select id="template" aria-label="选择清单">${state.templates.map((name,index)=>`<option value="${index}">${name}</option>`).join('')}</select>
@@ -393,7 +473,7 @@ async function act(action,id){
       const row=item.closest('tr');
       return {hs:item.value,tier:row.querySelector('select').value,p:Number(row.querySelector('[type=range]').value)};
     });
-    await api('tasks/'+id+'/submit',{version:task.version,bidder:$('#bidder').value,predictions});
+    await api('tasks/'+id+'/submit',{version:task.version,bidder:$('#bidder').value,predictions,note:$('#note').value});
     await refresh();
     return receipt(findTask(id));
   }
@@ -408,7 +488,7 @@ async function act(action,id){
     await refresh();
     modal.close();
     if(action==='run-award'){
-      marketTab='全部线索';category='';
+      marketTab='全部线索';category='';region='';minScore=0;
       navigate('market');
       notify('已开放未核验线索');
     }
@@ -453,21 +533,13 @@ if(portable){
     document.documentElement.classList.toggle('story',landing);
     $('#banner').hidden=!landing;
     $('#account').textContent='加载本地核验引擎…';
-    main.innerHTML=(landing?diagrams:'')+'<p class="space">正在启动浏览器中的 Python 工作台，首次加载约 18 MB…</p>';
+    main.innerHTML='<p class="space">正在启动浏览器中的 Python 工作台，首次加载约 18 MB…</p>';
     if(landing)setupStory();
   };
   waiting();
-  fetch('./preview.json').then(response=>response.json()).then(data=>{
-    if(!loading)return;
-    preview=data;
-    state=data.state;
-    render();
-  }).catch(()=>{});
   window.addEventListener('hashchange',()=>{if(!state){waiting();window.scrollTo(0,0)}});
 }
 refresh().catch(error=>{
-  unavailable=true;
-  if(preview){render();return}
   $('#account').textContent='加载失败';
   main.textContent='获取数据失败 · '+error.message;
 });

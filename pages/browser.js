@@ -3,7 +3,7 @@ import {loadPyodide} from './runtime/pyodide.mjs';
 export async function start(){
   const base=new URL('./runtime/',import.meta.url).href;
   const py=await loadPyodide({indexURL:base});
-  const names=['engine.py','workspace.py','HVAC.json','Valve.json','Elevator.json','Electrical.json','contract-details.json'];
+  const names=['engine.py','workspace.py','HVAC.json','Valve.json','Elevator.json','Electrical.json','contract-details.json','News.json'];
   const files=names.map(async name=>{
     const result=await fetch(new URL('./data/'+name,import.meta.url));
     if(!result.ok)throw Error('无法载入 '+name);

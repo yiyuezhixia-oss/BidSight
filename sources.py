@@ -1,18 +1,23 @@
 import csv
 import json
+import xml.etree.ElementTree as ET
 from websockets.sync.client import connect
 from websockets.exceptions import WebSocketException
 import io
 from datetime import date, datetime, timezone
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import quote, quote_plus
 
 import httpx
 from fastapi import APIRouter, HTTPException
-from engine import require, tier, TIERS, digest
+from engine import require, tier, TIERS, digest, SECTORS
 
 router = APIRouter()
 catalog = {}
+FEEDS = (('Google News', 'https://news.google.com/rss/search?q={q}&hl=en-US&gl=US&ceid=US:en'),
+         ('Bing News', 'https://www.bing.com/news/search?q={q}&format=RSS'))
+NEWS_FILE = Path(__file__).with_name('News.json')
+news_cache = {}
 
 
 @router.get('/api/awards/{keyword}')
@@ -173,4 +178,51 @@ def finney():
             return dict(network='Finney',block=int(header['number'],16)-1,hash=header['parentHash'])
     except (WebSocketException, OSError, KeyError, ValueError, TypeError) as error:
         raise HTTPException(502,'Finney 节点暂时不可用，请重试') from error
+
+
+def parse_feed(content):
+    items = []
+    for node in ET.fromstring(content).findall('./channel/item'):
+        title = (node.findtext('title') or '').strip()
+        link = (node.findtext('link') or '').strip()
+        source = (node.findtext('source') or '').strip()
+        if not source and ' - ' in title:
+            title, source = (part.strip() for part in title.rsplit(' - ', 1))
+        if title and link.startswith('http'):
+            items.append(dict(title=title, link=link, source=source,
+                              date=(node.findtext('pubDate') or '').strip()))
+    return items[:6]
+
+
+def news_snapshot():
+    return json.loads(NEWS_FILE.read_text(encoding='utf-8')) if NEWS_FILE.exists() else {}
+
+
+def news(hs):
+    query = SECTORS[hs][1]
+    cached = news_cache.get(hs)
+    if cached and (datetime.now(timezone.utc) - datetime.fromisoformat(cached['at'])).total_seconds() < 1800:
+        return dict(cached)
+    for provider, template in FEEDS:
+        try:
+            response = httpx.get(template.format(q=quote_plus(query)), timeout=8, follow_redirects=True,
+                                 headers={'User-Agent': 'Mozilla/5.0'})
+            response.raise_for_status()
+            items = parse_feed(response.content)
+        except (httpx.HTTPError, ET.ParseError, ValueError):
+            continue
+        if items:
+            result = dict(mode='live', provider=provider, query=query, items=items,
+                          at=datetime.now(timezone.utc).isoformat())
+            news_cache[hs] = result
+            try:
+                NEWS_FILE.write_text(json.dumps({**news_snapshot(), hs: result}, ensure_ascii=False, indent=2),
+                                     encoding='utf-8')
+            except OSError:
+                pass
+            return dict(result)
+    stored = news_snapshot().get(hs)
+    if stored:
+        return dict(stored, mode='snapshot')
+    return dict(mode='none', provider='', query=query, items=[], at=datetime.now(timezone.utc).isoformat())
 

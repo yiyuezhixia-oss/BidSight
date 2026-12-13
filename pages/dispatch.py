@@ -10,7 +10,9 @@ def dispatch(path, payload):
         elif parts[0]=='publish':
             result=publish(int(parts[1]),user)
         elif parts[0]=='unlock':
-            result=unlock(parts[1],int(parts[2]),parts[3],user,body)
+            result=unlock(parts[1],user,body)
+        elif parts[0]=='report':
+            result=report(parts[1],user)
         elif parts[0]=='tasks':
             if parts[2]=='submit':
                 body['predictions']=[Answer(item) for item in body['predictions']]

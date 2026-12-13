@@ -41,7 +41,9 @@ class Flow(unittest.TestCase):
                     if lead['task']==identifier and lead['uid']==identity]
         self.assertEqual(len(listing(buyer)),5)
         self.assertNotIn('tier',listing(buyer)[0])
-        path=f'/api/unlock/{identifier}/{identity}/841583'
+        self.assertNotIn('hs',listing(buyer)[0])
+        self.assertEqual({lead['sector'] for lead in listing(buyer)},{'暖通设备','电梯设备','电气控制','阀门五金','钢结构'})
+        path='/api/unlock/'+next(lead for lead in listing(buyer) if lead['sector']=='暖通设备')['key']
         self.assertEqual(seller.post(path,json={'price':10}).status_code,409)
         for _ in range(2):
             self.assertEqual(buyer.post(path,json={'price':10}).status_code,200)

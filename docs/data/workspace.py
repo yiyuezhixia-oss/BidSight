@@ -10,6 +10,7 @@ class Answer(dict):
     def model_dump(self):
         return dict(self)
 catalog={}
+NEWS_SNAPSHOT = {"730890": {"mode": "live", "provider": "Google News", "query": "steel structure import", "items": [{"title": "US steel imports move upward in July - Construction & Demolition Recycling", "link": "https://news.google.com/rss/articles/CBMinwFBVV95cUxNT2VtRW14Wm02VmY5MkhVOUdxMDRncDY1Q0pFSEhxVnl1ZmlLZFk0WTB5eVJReE5pQUNTbk9ESXBNbUdwWG91c005UTBoaXFaZFBhaGxXZFR3S2t0QnJjdzI2MVJjQ0hVczg5YkYzcU1sSnV5VE55Y21qbDFpdk5Bc0dxRDMyNFpIYXNrVmQ0cmpGbG1LUEFKNERZVjhFczQ?oc=5", "source": "Construction & Demolition Recycling", "date": "Tue, 11 Aug 2026 07:00:00 GMT"}, {"title": "EU unveils tighter steel import quotas, new allocation structure - EUROMETAL", "link": "https://news.google.com/rss/articles/CBMijwFBVV95cUxQdmlPY2Y0NFVIZGl5S3IwaWx3MGlQQWU4eUpVYkZyaXY3TFp6cEptb1hzM2h1VDlFMzRKWGpNdkZMTzdKYUl0RU5mV2ltMXlQRFVMOF9sZzZmYllxNFNiQ3YzTEdEX1JteXNMdHdsblRULUhMRlotdG1weW9udEY3VkhfRW0ydjlRTjl4UEtvTQ?oc=5", "source": "EUROMETAL", "date": "Wed, 01 Jul 2026 07:00:00 GMT"}, {"title": "Argentina steel recovery: rising output, weak construction, growing import pressure - Fastmarkets", "link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxQLVJkeUpmOU1FRDhQSlB0OHN2SnVMNVRGdENmaEVOemRzdmp3QWlld0ptUHhzSUh2UTdUam5QRGpFd0hndjdmNm9nNEZINFgxcGxtWWhJQXNGOUVyNGIzTDBzVkNGZnl5VkFUUHk0MjFRZTZ4WjBXb1FIa0ZINjdkZ3gxWGlWbmpaQUc5Wk9RZkFZSkEwcllSeG1sQnl1dGRmRXg2Q3gwWEdLdW9rdDFhOTBqREd3dkFRLUE?oc=5", "source": "Fastmarkets", "date": "Wed, 01 Jul 2026 07:00:00 GMT"}, {"title": "The 15–30% Premium: How Import Dependence Inflates Tanzania's Construction Costs - Tanzania Investment and Consultant Group Ltd", "link": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxQZHZacm56Sms3TkdPeUZKb0ItRzZyZjVpWk9MWUMxRml4ak1BYjNfa1FSaUI5MEk3UTk4eVRTOVF5MUg3QTFSR3NkandicF9aZ2JMb0J2WGdqLWpIUm90cy1NQUI0YmNiU1FBY1QwTU9sWkNaNkVscjNZUG1pTUJsRDJxWWZSRnRJbHJ1RUwyUkRCZmtlaHdRSi1KdXlES1ZFTDdTbzUtUDVTVTJVSlNmVFRlemVwMGY1aEFPeS1fU3RJdmJuZlBYNg?oc=5", "source": "Tanzania Investment and Consultant Group Ltd", "date": "Thu, 17 Sep 2026 11:04:09 GMT"}, {"title": "Prefabricated Steel Could Cut Construction Costs, Curb Import Dependence - Daily Observer", "link": "https://news.google.com/rss/articles/CBMiSkFVX3lxTE13M2RmTl96ZmRKcThqWFZuN1EyOXFSNVF1cWx6VVdQR0NNVnZxWGJJdWk3MUlMa3FkRUhMbzFCN0g0ejVJaFZCZ0Zn?oc=5", "source": "Daily Observer", "date": "Thu, 24 Sep 2026 07:00:00 GMT"}, {"title": "Local prefabricated steel industry hits demand slump - The Daily Star", "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxOb1lxTzZzdnVxdS1mYmlaSnBRa3NENERzakdSQ19wR25zNmxVZlNEaFZEUUZ0VVZwR2pDd1dZbEpqQUZ1NTFwZlVvTnFEMVdRX293SnZVeHoxWW45TXVTQXZ0SWRiclQxUDdwQXdMZEVZVjZlZ1M5S1o3QXV5dWtYS2xiMFFoSW05N3pubDIwd1VLUlhWbk5ydGtVdzN1cFlDYXMwdkdVb0ZsbW85TFJUUQ?oc=5", "source": "The Daily Star", "date": "Sat, 08 Aug 2026 17:52:59 GMT"}], "at": "2026-12-13T10:01:12.069353+00:00"}, "853710": {"mode": "live", "provider": "Google News", "query": "US electrical equipment imports", "items": [{"title": "Executive Order Restricts U.S. Imports of Certain Bulk-Power System Equipment - Orrick", "link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxOUTUyMVNhaFAtaml3SFZ6Mmx6VjI4bkJobG1Jbkp4T3ZLUGJtUlVrTWJuVlZfQ3Bxb0dzcDh6b3ozdHllQWpaVUFxdTl6cW9aZEw4RVFyZ1NkdGxKaW1VeHBsREtpdGFVd0puQ2syS3ZVb0llU1lrMXZxM0JKUXR3MkI0bWpHc1ZkX3I0ZFFxS0IzcGxmXzhoUWZscG9FRkI3NU0zZUx3SDdJeVdEVDQ1Zkp6dGJmamtGbFE?oc=5", "source": "Orrick", "date": "Tue, 01 Sep 2026 07:00:00 GMT"}, {"title": "Electric System Equipment Imports from Some Countries Prohibited - Sandler, Travis & Rosenberg, P.A.", "link": "https://news.google.com/rss/articles/CBMizwFBVV95cUxQQkFzcWFzbnhIb2NCT3RtUXg2c2puRGpLSDN5dVVjRHFBY0pXU2ZMOUFQX3lqRUVNNkFNa19wTFVvNy1Hc1dWbFUwN2NMTm5Vd1RmdkU1SlNKZGR6d1A3OTJsNWxwazF4SEZZSmdseTJNQVpuRXMzRkFTQkwyMU1FZWJ0RVF3WklOcFV4aXhVWmF5MXV3RzZnUGhJZEd2T2d5VGdfUWh3VEVxRFV2bC0tUUV4WUQyNGJkMTdQWVNXcGNBMF8yTTc1ZU8wMDRxYVU?oc=5", "source": "Sandler, Travis & Rosenberg, P.A.", "date": "Fri, 28 Aug 2026 07:00:00 GMT"}, {"title": "Europe is selling more into the US AI build-out, but losing market share - ING Think", "link": "https://news.google.com/rss/articles/CBMipwFBVV95cUxQcTNMcnIxZGllTnI3OTh2NWdtUVZWbmRLenF0b2xoeW0wUVNVQUhXUDZ2aTI3R3B1elcwdVJRTEU0ejFrUG9XVnBKajU0NmZKcW1zUGpJZTU0ZllUQVZRM0tMenNjV0kwbkJlVGZEQXhHVW9CazM1SE80eTJCdGx1MUVkLTRnMlV1Ujc1T01vZ3lTaHFqVVJsX0UzZkhBbXhIS0NCcU04QQ?oc=5", "source": "ING Think", "date": "Tue, 10 Nov 2026 08:00:00 GMT"}, {"title": "Battery storage set to be the most affected segment under the US order on Chinese electrical equipment - Review Energy", "link": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxOWGZnRk5HRkJMTU5RaXBPakNtMlBJYmt2eExpeTVMN1g1VGpjX0VJRWJVNVc4TTlXazFjejltbm1DdFdJQ0VTVHo3OVNvc2IycmZqdkFaT0NVSGtGRWhMamh6ZWI5QnRCMnZJd2ctU2p4bmdpUVREdWFMWkNRWlU1cjZZeVNTQ09DVENvRDZkSDZSbmEwUDVmY0dFdU9KcnZINFViWDEyOUp1RWN4aTBTcUNqVk5GSmVoSnR6bGh4eWpoajBLR3N2V0JYTnYzUnpNMGtIb2VqSnhUT0xGN2lCbw?oc=5", "source": "Review Energy", "date": "Tue, 13 Oct 2026 22:16:05 GMT"}, {"title": "Trump Restricts Import of Bulk Power System Equipment - RTO Insider", "link": "https://news.google.com/rss/articles/CBMikgFBVV95cUxNOEJtcTdHTXFQNG9IX2FCUHRtN0Qyd052Q3FRdEMzdTk5TFN2OGZWNnN3eTJGSldZdllOUHVIRlNqdnYxaWdVRW9PS1pteUFvZE4wUFpvYlExVEZiUk1tdEdwOTZwUFE1TEVXQWZYajM3ajhhTTBuQUk4ZG5uMXVrNzJxTndaSmQzWGdBQlRoSFR1UQ?oc=5", "source": "RTO Insider", "date": "Thu, 27 Aug 2026 07:00:00 GMT"}, {"title": "Imports mute AI's boost to GDP - Axios", "link": "https://news.google.com/rss/articles/CBMiYkFVX3lxTFBLTW5nWnlORmVROVY0SnRfUFRGXzJZcVhyOERfQURwNzlTYUQwSF9wWk1LNU5MT3pVOWVCLXlkSENJTVAyamdyN0psVGZUdE1KWXlYY05CSkY4eU9HMHRJTVh3?oc=5", "source": "Axios", "date": "Tue, 28 Jul 2026 07:00:00 GMT"}], "at": "2026-12-13T10:29:10.562691+00:00"}}
 ROOT = Path(__file__).resolve().parent
 DB = Path(os.getenv('BIDSIGHT_DB', ROOT/'demo.sqlite'))
 KEYFILE = DB.with_suffix('.key')
@@ -51,6 +52,15 @@ with database() as initial:
     initial.execute('create table if not exists projects(id text primary key,body text)')
     initial.execute('create table if not exists accounts(uid integer primary key,token text unique,balance integer)')
     initial.execute('create table if not exists orders(buyer integer,task text,miner integer,hs text,price integer,share integer,reserve integer,at text,primary key(buyer,task,miner,hs))')
+    columns=[row[1] for row in initial.execute('pragma table_info(orders)')]
+    if 'key' not in columns:
+        initial.execute('alter table orders add column key text')
+        initial.execute('create unique index orders_key on orders(buyer,key)')
+        for identifier,body in initial.execute('select id,body from projects').fetchall():
+            for entry in decode(body)['entries']:
+                for item in entry['predictions']:
+                    initial.execute('update orders set key=? where task=? and miner=? and hs=? and key is null',
+                                    (lead_key(identifier,entry['uid'],item['hs'],entry['salt']),identifier,entry['uid'],item['hs']))
     initial.execute('create table if not exists validators(name text primary key,seed blob)')
     for node in STAKES:
         initial.execute('insert or ignore into validators values (?,?)',(node,vault.encrypt(os.urandom(32))))
@@ -68,7 +78,7 @@ with database() as initial:
 
     initial.execute("insert or ignore into accounts values(100,'demo',500)")
 def visible(task,uid):
-    result={key:value for key,value in task.items() if key not in ('entries','template','draft','winner','owner')}
+    result={key:value for key,value in task.items() if key not in ('entries','template','draft','reports','winner','owner')}
     result['candidates']=candidates(task)
     result['canAdvance']=task.get('owner',100)==uid
     result['participants']=len(task['entries'])
@@ -84,19 +94,45 @@ def price(stats):
     return 20 if stats['total'] and stats['hits']/stats['total']>=.60 else 10
 
 
+def find_lead(tasks, key, uid):
+    for task in tasks:
+        if task['stage']!='awarded':
+            continue
+        for entry in task['entries']:
+            if entry['uid']==uid:
+                continue
+            for item in entry['predictions']:
+                if lead_key(task['id'], entry['uid'], item['hs'], entry['salt'])==key:
+                    return task, entry, item
+    raise HTTPException(404,'线索不存在或已下架')
 
-def unlock(identifier:str, miner:int, hs:str, request:Request, payload:dict):
+
+def deliver(task, entry, item, price, bought):
+    goods = next(row for row in task['boq'] if row['hs']==item['hs'])
+    return dict(key=lead_key(task['id'], entry['uid'], item['hs'], entry['salt']), task=task['id'], uid=entry['uid'],
+                hs=item['hs'], sector=sector(item['hs']), tier=item['tier'], p=item['p'], price=price, bought=bought,
+                winner=task['winner'], bidder=entry.get('bidder'), at=entry['at'], note=entry.get('note',''),
+                name=goods['name'], quantity=goods['quantity'], unit=goods['unit'],
+                contact=f"procurement+{task['id'].lower()}@example.com")
+
+
+
+def unlock(key:str, request:Request, payload:dict):
     buyer=request.state.uid
     with database() as connection:
-        task=get_task(connection,identifier)
-        require(task['stage']=='awarded' and buyer!=miner,'当前线索不可购买')
-        require(any(entry['uid']==miner and any(item['hs']==hs for item in entry['predictions'])
-                    for entry in task['entries']),'无此线索')
-        records=[decode(row[0]) for row in connection.execute('select body from projects')]
-        cost=price(next(row for row in standings(records) if row['uid']==miner))
+        tasks=[decode(row[0]) for row in connection.execute('select body from projects')]
+        found=next(((task,entry,item) for task in tasks for entry in task['entries'] for item in entry['predictions']
+                    if lead_key(task['id'],entry['uid'],item['hs'],entry['salt'])==key),None)
+        require(found,'线索不存在或已下架')
+        require(found[0]['stage']=='awarded','线索已下架')
+        task, entry, item = found
+        miner, hs = entry['uid'], item['hs']
+        identifier = task['id']
+        require(buyer!=miner,'不能购买自己的预测')
+        cost=price(next(row for row in standings(tasks) if row['uid']==miner))
         require(payload.get('price')==cost,'价格已更新，请刷新')
-        order=(buyer,identifier,miner,hs,cost,cost*7//10,cost*3//10,now().isoformat())
-        inserted=connection.execute('insert or ignore into orders values(?,?,?,?,?,?,?,?)',order)
+        order=(key,buyer,identifier,miner,hs,cost,cost*7//10,cost*3//10,now().isoformat())
+        inserted=connection.execute('insert or ignore into orders(key,buyer,task,miner,hs,price,share,reserve,at) values(?,?,?,?,?,?,?,?,?)',order)
         if inserted.rowcount:
             updated=connection.execute('update accounts set balance=balance-? where uid=? and balance>=?',(cost,buyer,cost))
             require(updated.rowcount==1,'演示积分不足')
@@ -110,15 +146,14 @@ def state(request:Request):
         tasks=[decode(row[0]) for row in connection.execute('select body from projects order by id desc')]
         orders={(task,miner,hs):cost for task,miner,hs,cost in connection.execute(
             'select task,miner,hs,price from orders where buyer=?',(uid,))}
-        purchases=[]
         by_id={task['id']:task for task in tasks}
-        for identifier,miner,hs,cost,at in connection.execute('select task,miner,hs,price,at from orders where buyer=? order by at desc',(uid,)):
+        purchases=[]
+        for key,identifier,miner,hs,cost,at in connection.execute('select key,task,miner,hs,price,at from orders where buyer=? order by at desc',(uid,)):
             task=by_id[identifier]
             entry=next(entry for entry in task['entries'] if entry['uid']==miner)
             item=next(item for item in entry['predictions'] if item['hs']==hs)
-            purchases.append(dict(task=identifier,uid=miner,price=cost,bought=at,winner=task['winner'],
-                                  bidder=entry.get('bidder'),contact=f"procurement+{identifier.lower()}@example.com",
-                                  at=entry['at'],**item))
+            purchases.append(deliver(task, entry, item, cost, at))
+            orders[(identifier,miner,hs)]=cost
         balance=connection.execute('select balance from accounts where uid=?',(uid,)).fetchone()[0]
         income=connection.execute('select coalesce(sum(share),0) from orders where miner=?',(uid,)).fetchone()[0]
     miners=standings(tasks)
@@ -133,7 +168,8 @@ def state(request:Request):
             for item in entry['predictions']:
                 code=item['hs']
                 purchased=orders.get((task['id'],entry['uid'],code))
-                lead=dict(task=task['id'],uid=entry['uid'],hs=code,price=purchased or prices[entry['uid']])
+                lead=dict(key=lead_key(task['id'],entry['uid'],code,entry['salt']),task=task['id'],uid=entry['uid'],
+                          sector=sector(code),price=purchased or prices[entry['uid']],unlocked=bool(purchased))
                 if purchased:
                     lead.update(next(order for order in purchases if (order['task'],order['uid'],order['hs'])==(task['id'],entry['uid'],code)))
                 leads.append(lead)
@@ -162,7 +198,7 @@ def operate(identifier:str, action:str, payload:Operation,request:Request):
         if action in ('award','verify'):
             require(task.get('owner',100)==request.state.uid,'只有任务发布者可以推进演示时钟')
         if action=='submit':
-            submit(task,request.state.uid,[item.model_dump() for item in payload.predictions],keys,payload.bidder)
+            submit(task,request.state.uid,[item.model_dump() for item in payload.predictions],keys,payload.bidder,payload.note)
         elif action=='award':
             award(task)
         elif action=='verify':
@@ -189,6 +225,49 @@ def weights():
                 weights=[miner['weight'] for miner in miners])
 
 
+
+def offline_report(key,user):
+    with database() as connection:
+        row=connection.execute('select task,miner,hs,price,at from orders where buyer=? and key=?',(user.state.uid,key)).fetchone()
+        require(row,'请先解锁该线索')
+        identifier,miner,hs,cost,at=row
+        task=get_task(connection,identifier)
+    entry=next(item for item in task['entries'] if item['uid']==miner)
+    item=next(value for value in entry['predictions'] if value['hs']==hs)
+    goods=next(value for value in task['boq'] if value['hs']==hs)
+    feed=NEWS_SNAPSHOT.get(hs,dict(mode='none',provider='',query=SECTORS[hs][1],items=[]))
+    inputs=dict(project=dict(title=task['title'],state=task['state'],amount=task['amount']),winner=task['winner'],sector=sector(hs),
+                item=dict(name=goods['name'],hs=hs,quantity=goods['quantity'],unit=goods['unit'],history=goods['history']),
+                forecast=dict(tier=item['tier'],confidence=item['p']),
+                miner=dict(uid=miner,bidder=entry.get('bidder'),note=entry.get('note','')),
+                news=[dict(title=value['title'],source=value['source'],date=value['date']) for value in feed.get('items',[])])
+    facts=[('项目',inputs['project']['title']),('中标需求方',task['winner']),('需求物',goods['name']),
+           ('招标工程量',str(goods['quantity'])+' '+goods['unit']),('预计进口档位',item['tier']+' TEU')]
+    report=dict(key=key,task=identifier,sector=sector(hs),winner=task['winner'],tier=item['tier'],p=item['p'],price=cost,
+                bought=at,generated=now().isoformat(),model='offline',request='local',
+                note='浏览器离线演示：依据清单、密封预测与新闻标题整理。',
+                findings=[dict(text=name+'：'+value,basis='项目与清单字段') for name,value in facts],
+                reasoning=[dict(step='读取清单',text='从招标清单读取项目、需求物、工程量与历史频数。'),
+                           dict(step='读取预测',text='从矿工密封预测读取进口档位与置信度。'),
+                           dict(step='整理结论',text='仅汇总上述已有事实，不补造额外信息。')],
+                news=feed.get('items',[]),news_source=dict(provider=feed.get('provider',''),mode=feed.get('mode','none'),query=feed.get('query','')),
+                project=inputs['project'],item=inputs['item'],
+                miner=dict(uid=miner,bidder=entry.get('bidder'),at=entry['at'],note=entry.get('note','')),
+                contact=f"procurement+{identifier.lower()}@example.com")
+    report['hash']=digest(report)
+    with database() as connection:
+        current=get_task(connection,identifier)
+        current.setdefault('reports',{})[key]=report
+        save(connection,current,bump=False)
+    return report
+
+def report(key,user):
+    with database() as connection:
+        tasks=[decode(row[0]) for row in connection.execute('select body from projects')]
+        for task in tasks:
+            if key in task.get('reports',{}):
+                return task['reports'][key]
+    return offline_report(key,user)
 def awards(keyword:str,refresh:bool=False):
     require(keyword in ('HVAC','Elevator','Electrical','Valve'),'未知品类')
     source=Path(__file__).with_name(keyword+'.json')
@@ -328,7 +407,9 @@ def dispatch(path, payload):
         elif parts[0]=='publish':
             result=publish(int(parts[1]),user)
         elif parts[0]=='unlock':
-            result=unlock(parts[1],int(parts[2]),parts[3],user,body)
+            result=unlock(parts[1],user,body)
+        elif parts[0]=='report':
+            result=report(parts[1],user)
         elif parts[0]=='tasks':
             if parts[2]=='submit':
                 body['predictions']=[Answer(item) for item in body['predictions']]

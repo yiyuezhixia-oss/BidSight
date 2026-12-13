@@ -25,6 +25,13 @@ PROJECTS = [
     ('奥斯汀科技园设备采购', '得克萨斯州', 9800000, 'Lake Travis Group', [7, 1, 0, 2, 10]),
     ('湾区办公楼设备更新', '加利福尼亚州', 15200000, 'Bay Mechanical', [3, 0, 1, 0, 2]),
 ]
+SECTORS = {
+    '841583': ('暖通设备', 'US HVAC equipment imports'),
+    '842810': ('电梯设备', 'US elevator imports'),
+    '853710': ('电气控制', 'US electrical equipment imports'),
+    '848180': ('阀门五金', 'US industrial valve imports'),
+    '730890': ('钢结构', 'US steel imports'),
+}
 
 
 def now():
@@ -39,6 +46,14 @@ def digest(value):
 def require(condition, message):
     if not condition:
         raise HTTPException(409, message)
+
+
+def sector(hs):
+    return SECTORS[hs][0]
+
+
+def lead_key(task, uid, hs, salt):
+    return digest(f'{task}:{uid}:{hs}:{salt}')[:16]
 
 
 def tier(quantity):
@@ -64,10 +79,11 @@ def candidates(task):
     return sorted([PROJECTS[(task['template']+offset)%len(PROJECTS)][3] for offset in range(3)])
 
 
-def submit(task, miner, answers, keys, bidder):
+def submit(task, miner, answers, keys, bidder, note=''):
     require(task['stage'] == 'open' and now().isoformat() < task['deadline'], '提交窗口已关闭')
     require(all(entry['uid'] != miner for entry in task['entries']), '该任务只能提交一次')
     require(bidder in candidates(task),'请选择预计中标企业')
+    require(isinstance(note, str) and len(note) <= 1500, '调研说明不得超过 1500 字')
     codes = {item['hs'] for item in task['boq']}
     predictions = answers[:10]
     selected = {item['hs'] for item in predictions}
@@ -78,7 +94,7 @@ def submit(task, miner, answers, keys, bidder):
                 0 <= item['p'] <= 100 and item['p'] % 5 == 0, '档位或置信度无效')
     data = dict(task=task['id'], uid=miner, bidder=bidder, at=now().isoformat(), predictions=predictions,
                 salt=secrets.token_hex(16),
-                rules=digest(task['boq']), truncated=len(answers)>10)
+                rules=digest(task['boq']), truncated=len(answers)>10, note=note.strip())
     task['entries'].append(dict(**data, proof=digest(data), signatures=receipt(keys,data)))
 
 
@@ -92,9 +108,12 @@ def create_task(number, template, keys):
     task = dict(id=f'BS-{number:04}', title=title, state=state, amount=amount,
                 published=now().isoformat(), deadline=(now()+timedelta(hours=48)).isoformat(),
                 stage='open', boq=boq, entries=[], template=template, version=0)
-    for uid, choices in [(12,[2,0,1,0,2]),(58,[1,1,2,0,0]),(91,[3,0,1,1,3])]:
+    samples = [(12,[2,0,1,0,2],'按招标工程量与四档历史频数取档，合同额对应的柜量上限均未触及，清单五项已核对 HS 与单位。'),
+               (58,[1,1,2,0,0],'以历史频数最高的档位为先验，工程量大的品类下调一档，置信度按分布集中度给 55 到 85。'),
+               (91,[3,0,1,1,3],'只对分布集中的品类给高置信度，工程量小或频数分散的品类按 0 或 1-2 档处理。')]
+    for uid, choices, note in samples:
         submit(task, uid, [dict(hs=item['hs'],tier=TIERS[choices[index]],p=55+(uid+index)%7*5)
-                           for index,item in enumerate(boq)], keys, candidates(task)[[12,58,91].index(uid)])
+                           for index,item in enumerate(boq)], keys, candidates(task)[[12,58,91].index(uid)], note)
     return task
 
 

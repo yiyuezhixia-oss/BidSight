@@ -16,7 +16,7 @@ for item in (base/'public').iterdir():
     if item.suffix in ('.css','.svg','.js','.html'):
         shutil.copy(item,site)
 index=site/'index.html'
-index.write_text(index.read_text(encoding='utf8').replace('<html lang','<html data-portable lang').replace('<button data-action="film">▷　观看产品视频</button>','<a href="#evidence">核对合同与提单 ↗</a>'),encoding='utf8')
+index.write_text(index.read_text(encoding='utf8').replace('<html lang','<html data-portable lang'),encoding='utf8')
 shutil.copy(base/'pages/browser.js',site)
 (site/'.nojekyll').touch()
 for item in base.glob('*.json'):
@@ -49,10 +49,57 @@ class Answer(dict):
         return dict(self)
 catalog={}
 '''
+news_file=base/'News.json'
+news_snapshot=json.loads(news_file.read_text(encoding='utf8')) if news_file.exists() else {}
+code+="NEWS_SNAPSHOT = "+json.dumps(news_snapshot,ensure_ascii=False)+"\n"
 code+=block(server,'ROOT =','app = FastAPI')+block(server,'@contextmanager',"@app.middleware")
 code+="""    initial.execute("insert or ignore into accounts values(100,'demo',500)")
 """
 code+=block(server,'def visible','class Prediction')+block(server,'def operate','def deepseek')+block(server,'def weights','app.mount')
+code+="""
+def offline_report(key,user):
+    with database() as connection:
+        row=connection.execute('select task,miner,hs,price,at from orders where buyer=? and key=?',(user.state.uid,key)).fetchone()
+        require(row,'请先解锁该线索')
+        identifier,miner,hs,cost,at=row
+        task=get_task(connection,identifier)
+    entry=next(item for item in task['entries'] if item['uid']==miner)
+    item=next(value for value in entry['predictions'] if value['hs']==hs)
+    goods=next(value for value in task['boq'] if value['hs']==hs)
+    feed=NEWS_SNAPSHOT.get(hs,dict(mode='none',provider='',query=SECTORS[hs][1],items=[]))
+    inputs=dict(project=dict(title=task['title'],state=task['state'],amount=task['amount']),winner=task['winner'],sector=sector(hs),
+                item=dict(name=goods['name'],hs=hs,quantity=goods['quantity'],unit=goods['unit'],history=goods['history']),
+                forecast=dict(tier=item['tier'],confidence=item['p']),
+                miner=dict(uid=miner,bidder=entry.get('bidder'),note=entry.get('note','')),
+                news=[dict(title=value['title'],source=value['source'],date=value['date']) for value in feed.get('items',[])])
+    facts=[('项目',inputs['project']['title']),('中标需求方',task['winner']),('需求物',goods['name']),
+           ('招标工程量',str(goods['quantity'])+' '+goods['unit']),('预计进口档位',item['tier']+' TEU')]
+    report=dict(key=key,task=identifier,sector=sector(hs),winner=task['winner'],tier=item['tier'],p=item['p'],price=cost,
+                bought=at,generated=now().isoformat(),model='offline',request='local',
+                note='浏览器离线演示：依据清单、密封预测与新闻标题整理。',
+                findings=[dict(text=name+'：'+value,basis='项目与清单字段') for name,value in facts],
+                reasoning=[dict(step='读取清单',text='从招标清单读取项目、需求物、工程量与历史频数。'),
+                           dict(step='读取预测',text='从矿工密封预测读取进口档位与置信度。'),
+                           dict(step='整理结论',text='仅汇总上述已有事实，不补造额外信息。')],
+                news=feed.get('items',[]),news_source=dict(provider=feed.get('provider',''),mode=feed.get('mode','none'),query=feed.get('query','')),
+                project=inputs['project'],item=inputs['item'],
+                miner=dict(uid=miner,bidder=entry.get('bidder'),at=entry['at'],note=entry.get('note','')),
+                contact=f"procurement+{identifier.lower()}@example.com")
+    report['hash']=digest(report)
+    with database() as connection:
+        current=get_task(connection,identifier)
+        current.setdefault('reports',{})[key]=report
+        save(connection,current,bump=False)
+    return report
+
+def report(key,user):
+    with database() as connection:
+        tasks=[decode(row[0]) for row in connection.execute('select body from projects')]
+        for task in tasks:
+            if key in task.get('reports',{}):
+                return task['reports'][key]
+    return offline_report(key,user)
+"""
 code+=block(sources,'def awards','    payload={')+"    raise HTTPException(404,'缺少合同快照')\n"
 code+=block(sources,'def canonical',"@router.get('/api/finney')")
 code+=(base/'pages/dispatch.py').read_text(encoding='utf8')
