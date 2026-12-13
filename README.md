@@ -1,5 +1,13 @@
 # BidSight · Bittensor 采购预测子网
 
+**飞天羊　/　Proof of Intelligence AI Ideathon　/　Build a Subnet**
+
+[在线体验](https://yiyuezhixia-oss.github.io/BidSight/) · [买家市场](https://yiyuezhixia-oss.github.io/BidSight/#market) · [合同核验](https://yiyuezhixia-oss.github.io/BidSight/#evidence) · [公开报告](https://yiyuezhixia-oss.github.io/BidSight/#report/BS-1005)
+
+GitHub Pages 首次加载约 18 MB。加载时可先浏览样例。在线版通过 Pyodide 在浏览器中运行同一份 Python 评分和核验代码，状态保存在当前标签页，仅用于演示。跨用户购买、后端密钥隔离、DeepSeek、实时数据刷新及 Finney 只读接口请使用下方本机完整版。
+
+在线版运行时基于 [Pyodide 0.27.7](https://github.com/pyodide/pyodide/tree/0.27.7)，包版本及校验值见 docs/runtime/pyodide-lock.json。修改源码后执行 `python pages/build.py` 及 `python pages/preview.py` 更新 docs 目录。
+
 出口工厂在中标公告发布后决定向哪家企业、针对哪种需求物报价。矿工预判中标企业与海运进口量，验证者根据延迟到达的提单评分。开放竞争让买家能按可复算的往绩比较供应商。
 
 ## 本机启动

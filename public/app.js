@@ -21,9 +21,13 @@ const nav = (hash,label) => `<a href="#${hash}" class="link">${label} →</a>`;
 let state, selection, noticeTimer;
 let marketTab='全部线索', category='', taskTab='全部任务';
 const portable=document.documentElement.hasAttribute('data-portable');
+let preview,loading=portable,unavailable=false;
 const browserRuntime=portable?import('./browser.js').then(module=>module.start()):null;
 
 async function api(path,body){
+  if(loading&&preview&&path==='weights')return preview.weights;
+  if(loading&&preview&&path.startsWith('awards/'))return preview.awards[path.split('/')[1].split('?')[0]];
+  if(loading&&path!=='state')throw Error(unavailable?'当前为只读预览，请刷新重试':'正在启动 Python 引擎，稍后即可操作');
   if(portable)return (await browserRuntime)(path,body);
   const response=await fetch('/api/'+path, body===undefined?{}:{
     method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)
@@ -295,7 +299,7 @@ function render(){
   const [page='home',id]=(location.hash.slice(1)||'home').split('/');
   document.documentElement.classList.toggle('story',page==='home');
   $('#banner').hidden=page!=='home';
-  $('#account').textContent=(portable?'浏览器演示':'本地演示')+'　/　UID '+state.uid;
+  $('#account').textContent=loading?(unavailable?'只读预览 · 刷新重试':'预览 · 引擎加载中'):(portable?'浏览器演示':'本地演示')+'　/　UID '+state.uid;
   document.querySelectorAll('nav a').forEach(link=>link.classList.toggle('active',link.hash==='#'+(page==='report'?'verify':page)));
   if(page==='report'&&findTask(id)?.results) detail(findTask(id),selection);
   else ({__proto__:null,home,market,orders,evidence,tasks,verify:validators,scores,rules}[page]||home)();
@@ -303,6 +307,8 @@ function render(){
 
 async function refresh(){
   state=await api('state');
+  if(loading&&preview)modal.close();
+  loading=false;
   render();
 }
 
@@ -451,9 +457,17 @@ if(portable){
     if(landing)setupStory();
   };
   waiting();
+  fetch('./preview.json').then(response=>response.json()).then(data=>{
+    if(!loading)return;
+    preview=data;
+    state=data.state;
+    render();
+  }).catch(()=>{});
   window.addEventListener('hashchange',()=>{if(!state){waiting();window.scrollTo(0,0)}});
 }
 refresh().catch(error=>{
+  unavailable=true;
+  if(preview){render();return}
   $('#account').textContent='加载失败';
   main.textContent='获取数据失败 · '+error.message;
 });
