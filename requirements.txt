@@ -1,0 +1,6 @@
+fastapi==0.121.2
+uvicorn==0.38.0
+httpx==0.28.1
+pydantic==2.12.4
+cryptography==48.0.0
+websockets==16.0
