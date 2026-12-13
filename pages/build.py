@@ -3,6 +3,9 @@ import json
 import re
 import shutil
 import sys
+import urllib.request
+from datetime import datetime, timezone
+from urllib.parse import quote_plus
 from pathlib import Path
 
 base=Path(__file__).resolve().parent.parent
@@ -17,6 +20,9 @@ for item in (base/'public').iterdir():
         shutil.copy(item,site)
 index=site/'index.html'
 index.write_text(index.read_text(encoding='utf8').replace('<html lang','<html data-portable lang'),encoding='utf8')
+for name in ('miner.html','validator.html'):
+    path=site/name
+    path.write_text(path.read_text(encoding='utf8').replace('<html lang','<html data-portable lang'),encoding='utf8')
 shutil.copy(base/'pages/browser.js',site)
 (site/'.nojekyll').touch()
 for item in base.glob('*.json'):
@@ -27,6 +33,38 @@ for package in ['sqlite3','cryptography','openssl','cffi','pycparser','six']:
     entry=packages[package]
     files.append(entry['file_name'])
     assert hashlib.sha256((source/files[-1]).read_bytes()).hexdigest()==entry['sha256']
+def refresh_news(keyword,query):
+    url='https://news.google.com/rss/search?q='+quote_plus(query)+'&hl=en-US&gl=US&ceid=US:en'
+    request=urllib.request.Request(url,headers={'User-Agent':'Mozilla/5.0'})
+    with urllib.request.urlopen(request,timeout=10) as response:
+        content=response.read()
+    try:
+        import xml.etree.ElementTree as ET
+        items=[]
+        for node in ET.fromstring(content).findall('./channel/item'):
+            title=(node.findtext('title') or '').strip()
+            link=(node.findtext('link') or '').strip()
+            source=(node.findtext('source') or '').strip()
+            if not source and ' - ' in title: title,source=(part.strip() for part in title.rsplit(' - ',1))
+            if title and link.startswith('http'):
+                items.append(dict(title=title,link=link,source=source,date=(node.findtext('pubDate') or '').strip()))
+            if len(items)>=6: break
+        if items:
+            return dict(mode='live',provider='Google News',query=query,items=items,at=datetime.now(timezone.utc).isoformat())
+    except ET.ParseError:
+        pass
+    return None
+news_file=base/'News.json'
+news_snapshot=json.loads(news_file.read_text(encoding='utf8')) if news_file.exists() else {}
+for hs,query in {
+    '841583':'US HVAC equipment imports','842810':'US elevator imports','853710':'US electrical equipment imports',
+    '848180':'US industrial valve imports','730890':'US steel imports'}.items():
+    try:
+        fresh=refresh_news(hs,query)
+        if fresh: news_snapshot[hs]=fresh
+    except (OSError,TimeoutError,ValueError) as error:
+        print('news fallback',hs,type(error).__name__)
+news_file.write_text(json.dumps(news_snapshot,ensure_ascii=False,indent=2),encoding='utf8')
 if source.resolve()!=runtime.resolve():
     for name in files:
         shutil.copy(source/name,runtime)

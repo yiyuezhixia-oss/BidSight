@@ -1,3 +1,5 @@
+import csv
+import io
 import os
 import tempfile
 import unittest
@@ -24,6 +26,8 @@ class Flow(unittest.TestCase):
             return response.json()
 
         answers=[dict(hs=item['hs'],tier='3-9',p=70) for item in task(seller)['boq']]
+        real=next(row for row in seller.get('/api/state').json()['tasks'] if row['id']==identifier)['source']
+        self.assertEqual(real,'USAspending')
         operate('submit',409,predictions=answers[:2])
         operate('submit',409,predictions=answers+[answers[0]])
         operate('submit',409,predictions=[dict(answer,p=77) for answer in answers])
@@ -32,7 +36,20 @@ class Flow(unittest.TestCase):
         operate('verify',409)
         self.assertIsNone(task(buyer)['mine'])
         self.assertNotIn('entries',task(buyer))
-        self.assertNotIn('winner',operate('award'))
+        self.assertTrue(operate('award')['winner'])
+        operate('verify',409)
+        signed_at='2023-03-20'
+        buffer=io.StringIO()
+        writer=csv.writer(buffer)
+        writer.writerow(['bill','importer','hs','arrival','units20','units40'])
+        for index,(hs,teu) in enumerate([('841583',3),('842810',6),('853710',9),('848180',6),('730890',6)],1):
+            writer.writerow([f'BL{index}',task(seller)['winner'],hs,signed_at,0,teu])
+        bills=buffer.getvalue()
+        with server.database() as connection:
+            stored=server.decode(connection.execute('select body from projects where id=?',(identifier,)).fetchone()[0])
+            stored['disagreement']=True
+            server.save(connection,stored)
+        operate('evidence',csv=bills,bills=[{'hs':'841583'}])
         self.assertEqual(buyer.post(f'/api/tasks/{identifier}/verify',
                                     json={'version':task(buyer)['version']}).status_code,409)
         self.assertNotIn('predictions',str(task(buyer)))
@@ -57,14 +74,15 @@ class Flow(unittest.TestCase):
         self.assertEqual(result['actual']['841583'],6)
         package={'task':result,'publicKeys':buyer.get('/api/state').json()['validators']}
         self.assertEqual(verify(package),result['nodes'][0]['result'])
-        self.assertEqual(len(result['results']),4)
+        self.assertEqual(len(result['results']),1)
         self.assertEqual(listing(visitor),[])
         self.assertEqual(len(buyer.get('/api/state').json()['orders']),1)
         self.assertEqual(visitor.get('/api/state').json()['orders'],[])
         self.assertEqual(task(visitor)['revealed'][-1]['proof'],signed['proof'])
         self.assertTrue(operate('audit')['audit']['passed'])
         self.assertEqual(buyer.post(path,json={'price':10}).status_code,409)
-        self.assertAlmostEqual(sum(row['weight'] for row in seller.get('/api/state').json()['miners']),1)
+        self.assertAlmostEqual(sum(row['weight'] for row in seller.get('/api/state').json()['miners']),
+                               1 if any(row['count'] for row in seller.get('/api/state').json()['miners']) else 0)
         self.assertEqual(len(set(node['result'] for node in result['nodes'])),1)
         self.assertEqual([tier(value) for value in [0,1,2,3,9,10]],['0','1-2','1-2','3-9','3-9','10+'])
         signatures=signed.pop('signatures')

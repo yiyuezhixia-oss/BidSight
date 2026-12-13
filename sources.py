@@ -4,7 +4,7 @@ import xml.etree.ElementTree as ET
 from websockets.sync.client import connect
 from websockets.exceptions import WebSocketException
 import io
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import quote, quote_plus
 
@@ -32,7 +32,7 @@ def awards(keyword:str,refresh:bool=False):
             row['details']=details.get(row['url'])
     if cached and not refresh:
         catalog.update({row['url']:row for row in cached['rows']})
-        return dict(**cached,mode='snapshot')
+        return dict(cached,mode='snapshot')
     payload={'filters':{'award_type_codes':['A','B','C','D'],'keywords':[keyword],'time_period':[{'start_date':'2025-01-01','end_date':'2025-12-31'}],'agencies':[{'type':'awarding','tier':'toptier','name':'General Services Administration'}]},'fields':['Award ID','Recipient Name','Awarding Agency','Description','Start Date','Award Amount'],'sort':'Award Amount','order':'desc','limit':8,'page':1}
     try:
         response=httpx.post('https://api.usaspending.gov/api/v2/search/spending_by_award/',json=payload,timeout=7)
@@ -51,7 +51,7 @@ def awards(keyword:str,refresh:bool=False):
     except (httpx.HTTPError,KeyError,TypeError,ValueError) as error:
         if cached:
             catalog.update({row['url']:row for row in cached['rows']})
-            return dict(**cached,mode='fallback')
+            return dict(cached,mode='fallback')
         raise HTTPException(502,'USAspending 查询失败，请重试') from error
 
 
@@ -147,15 +147,20 @@ def compare(payload:dict):
 
 @router.get('/api/evidence-test')
 def run_cases():
-    company='Demo Harbor Mechanical'
-    start=date(2026,1,1)
+    contract=awards('HVAC')['rows'][0]
+    details=json.loads(Path(__file__).with_name('contract-details.json').read_text(encoding='utf8'))
+    info=details.get(contract['url'],{})
+    company=info.get('winner') or contract['winner']
+    start=date.fromisoformat(info.get('signed') or contract['start'])
+    def bill(bill_id, days, units20=0, units40=0, importer=company, hs='841583'):
+        return ','.join([bill_id,'"'+importer.replace('"','""')+'"',hs,(start+timedelta(days=days)).isoformat(),str(units20),str(units40)])
     cases=[
-        ('首日及第 45 日合并','A,Demo Harbor Mechanical,841583,2026-01-01,1,1\nB,Demo Harbor Mechanical,841583,2026-02-14,0,1',5,'匹配'),
-        ('提单去重','A,Demo Harbor Mechanical,841583,2026-01-04,1,1\nA,Demo Harbor Mechanical,841583,2026-01-04,1,1',3,'重复提单'),
-        ('其他进口企业','A,Other Company,841583,2026-01-03,2,0',0,'主体不符'),
-        ('品类错配','A,Demo Harbor Mechanical,730890,2026-01-03,2,0',0,'HS 不符'),
-        ('到港逾期','A,Demo Harbor Mechanical,841583,2026-02-15,2,0',0,'窗口外'),
-        ('同号数量矛盾','A,Demo Harbor Mechanical,841583,2026-01-04,1,1\nA,Demo Harbor Mechanical,841583,2026-01-04,1,2',None,'同号冲突'),
+        ('首日及第 44 日合并',bill('A',0,1,1)+'\n'+bill('B',44,0,1),5,'匹配'),
+        ('提单去重',bill('A',3,1,1)+'\n'+bill('A',3,1,1),3,'重复提单'),
+        ('其他进口企业',bill('A',3,2,0,importer='Other Company'),0,'主体不符'),
+        ('品类错配',bill('A',3,2,0,hs='730890'),0,'HS 不符'),
+        ('到港逾期',bill('A',45,2,0),0,'窗口外'),
+        ('同号数量矛盾',bill('A',3,1,1)+'\n'+bill('A',3,1,2),None,'同号冲突'),
         ('无提单','',0,'证据不足')
     ]
     results=[]

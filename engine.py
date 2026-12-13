@@ -2,6 +2,7 @@ import hashlib
 import json
 import math
 import secrets
+from pathlib import Path
 from collections import Counter, defaultdict
 from datetime import datetime, timezone, timedelta
 
@@ -25,6 +26,34 @@ PROJECTS = [
     ('奥斯汀科技园设备采购', '得克萨斯州', 9800000, 'Lake Travis Group', [7, 1, 0, 2, 10]),
     ('湾区办公楼设备更新', '加利福尼亚州', 15200000, 'Bay Mechanical', [3, 0, 1, 0, 2]),
 ]
+ROOT = Path(__file__).resolve().parent
+
+
+def load_real_projects():
+    projects = []
+    for keyword in ('HVAC', 'Elevator', 'Electrical', 'Valve'):
+        path = ROOT / (keyword + '.json')
+        if not path.exists():
+            continue
+        data = json.loads(path.read_text(encoding='utf8'))
+        details = json.loads((ROOT / 'contract-details.json').read_text(encoding='utf8'))
+        for row in data.get('rows', [])[:4]:
+            info = details.get(row['url'], {})
+            description = (info.get('description') or row.get('description') or '').strip()
+            title = description[:52] + ('…' if len(description) > 52 else '')
+            state = ''
+            for part in description.split(','):
+                part = part.strip()
+                if len(part) == 2 and part.isupper():
+                    state = part
+                    break
+            projects.append(dict(title=title or row['code'], state=state or '美国', amount=float(row.get('amount') or 0),
+                                 winner=row['winner'], code=row['code'], url=row['url'], keyword=keyword,
+                                 signed=info.get('signed') or row.get('start', ''), quantities=None))
+    return projects
+
+
+REAL_PROJECTS = load_real_projects()
 SECTORS = {
     '841583': ('暖通设备', 'US HVAC equipment imports'),
     '842810': ('电梯设备', 'US elevator imports'),
@@ -76,6 +105,10 @@ def check(keys, data, signatures):
 
 
 def candidates(task):
+    real = task.get('real')
+    if real:
+        pool = [REAL_PROJECTS[(task['template']+offset)%len(REAL_PROJECTS)]['winner'] for offset in range(3)]
+        return sorted(set(pool) | {real['winner']})
     return sorted([PROJECTS[(task['template']+offset)%len(PROJECTS)][3] for offset in range(3)])
 
 
@@ -99,7 +132,14 @@ def submit(task, miner, answers, keys, bidder, note=''):
 
 
 def create_task(number, template, keys):
-    title, state, amount, winner, quantities = PROJECTS[template]
+    real = None
+    if REAL_PROJECTS:
+        real = REAL_PROJECTS[template % len(REAL_PROJECTS)]
+        title, state, amount = real['title'], real['state'], real['amount']
+        winner = real['winner']
+        quantities = real.get('quantities')
+    else:
+        title, state, amount, winner, quantities = PROJECTS[template]
     boq = []
     for hs, name, quantity, unit, share, value, history in CATALOG:
         entropy = -sum(freq/100 * math.log(freq/100,4) for freq in history)
@@ -107,37 +147,19 @@ def create_task(number, template, keys):
                         difficulty=round(1+entropy,6), cap=math.floor(amount*share/value*1.5)))
     task = dict(id=f'BS-{number:04}', title=title, state=state, amount=amount,
                 published=now().isoformat(), deadline=(now()+timedelta(hours=48)).isoformat(),
-                stage='open', boq=boq, entries=[], template=template, version=0)
-    samples = [(12,[2,0,1,0,2],'按招标工程量与四档历史频数取档，合同额对应的柜量上限均未触及，清单五项已核对 HS 与单位。'),
-               (58,[1,1,2,0,0],'以历史频数最高的档位为先验，工程量大的品类下调一档，置信度按分布集中度给 55 到 85。'),
-               (91,[3,0,1,1,3],'只对分布集中的品类给高置信度，工程量小或频数分散的品类按 0 或 1-2 档处理。')]
-    for uid, choices, note in samples:
-        submit(task, uid, [dict(hs=item['hs'],tier=TIERS[choices[index]],p=55+(uid+index)%7*5)
-                           for index,item in enumerate(boq)], keys, candidates(task)[[12,58,91].index(uid)], note)
+                stage='open', boq=boq, entries=[], template=template, version=0,
+                real=real, source='USAspending' if real else 'internal', entriesSource='none')
     return task
 
 
 def award(task):
     require(task['stage']=='open', '项目已中标')
-    task.update(stage='awarded', winner=PROJECTS[task['template']][3], awarded=now().isoformat())
+    real = task.get('real')
+    task.update(stage='awarded', winner=real['winner'] if real else PROJECTS[task['template']][3], awarded=now().isoformat())
 
 
 def manifests(task, node, retry=False):
-    quantities = PROJECTS[task['template']][4]
-    winner = task['winner']
-    records = []
-    for index, item in enumerate(task['boq']):
-        count = quantities[index]
-        if count:
-            records.append(dict(bill=f'BL-{index+1:03}', importer=winner, hs=item['hs'],
-                                day=6+index*7, units40=count//2, units20=count%2))
-    records.extend([dict(records[0], bill='BL-201', importer='Other Group'),
-                    dict(records[0], bill='BL-202', day=49), dict(records[0])])
-    if node == 'V02':
-        records.reverse()
-    if node == 'V03' and not retry:
-        records = [record for record in records if record['bill']!='BL-001']
-    return records
+    return list(task.get('bills', []))
 
 
 def normalize(records):
@@ -181,12 +203,13 @@ def score(task, actual, entry):
 
 def settle(task, keys):
     require(task['stage'] in ('awarded','pending'), '需先公布中标方，已结算任务不可重放')
+    require(task.get('bills'), '缺少提单证据 · 暂不结算')
     retry = task['stage']=='pending'
     nodes = []
     snapshots = {}
     votes = Counter()
     for name, stake in STAKES.items():
-        raw = manifests(task,name,retry)
+        raw = manifests(task,name,retry) if not task.get('disagreement') or name!='V03' else manifests(task,name,retry)[:-1]
         rows = normalize(raw)
         fingerprint = digest(rows)
         snapshots[fingerprint] = rows

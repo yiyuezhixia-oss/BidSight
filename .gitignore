@@ -3,4 +3,6 @@
 .env*
 __pycache__/
 .venv/
+docs/.workbuddy/
+docs/.wbapp_*.genie
 

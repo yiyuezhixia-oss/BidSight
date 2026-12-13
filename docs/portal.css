@@ -1,0 +1,14 @@
+body.portal{min-width:320px;background:#080911}
+.portal .top{height:auto;padding:13px 0;border-bottom:1px solid var(--line)}
+.portal .top .wrap{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.portal .top nav{gap:18px;height:auto}
+.portal .top nav a{line-height:1.4;font-size:13px;padding-bottom:4px;white-space:nowrap}
+.portal main{padding-top:26px}
+.portal .hero{padding:26px 0 20px;border-bottom:1px solid var(--line)}
+.portal .hero h1{font-size:34px}
+.portal .hero p{max-width:840px;margin-top:8px}
+.portal .flow{margin:18px 0 26px}
+.portal .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.portal .card a{color:#a5adff}
+.portal .back{display:inline-block;margin:12px 0 0;color:#a5adff;font-size:13px}
+@media(max-width:1190px){.portal .top nav{gap:12px}.portal .grid{grid-template-columns:1fr 1fr}}

@@ -3,6 +3,7 @@ import os
 import sys
 import sqlite3
 import secrets
+from datetime import date, datetime, timezone
 from cryptography.fernet import Fernet
 from pathlib import Path
 from threading import Lock
@@ -15,7 +16,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, ValidationError
 
-from sources import router, news
+from sources import router, news, compare, catalog, awards
 from engine import (candidates, PROJECTS, STAKES, TIERS, Ed25519PrivateKey, award, create_task,
                     digest, require, settle, standings, submit, now, sector, lead_key)
 
@@ -80,12 +81,12 @@ with database() as initial:
     keys = {name:Ed25519PrivateKey.from_private_bytes(vault.decrypt(seed))
             for name,seed in initial.execute('select name,seed from validators')}
     if not initial.execute('select count(*) from projects').fetchone()[0]:
+        for keyword in ('HVAC','Elevator','Electrical','Valve'):
+            awards(keyword)
         for index in range(len(PROJECTS)):
             sample = create_task(1001+index,index,keys)
             if index>=2:
                 award(sample)
-            if index>=3:
-                settle(sample,keys)
             save(initial,sample)
 
 
@@ -120,8 +121,10 @@ async def local_only(request:Request, call_next):
 
 
 def visible(task,uid):
-    result={key:value for key,value in task.items() if key not in ('entries','template','draft','reports','winner','owner')}
+    result={key:value for key,value in task.items() if key not in ('entries','template','draft','reports','winner','owner','real')}
     result['candidates']=candidates(task)
+    if task['stage'] in ('awarded','pending','settled','void'):
+        result['winner']=task['winner']
     result['canAdvance']=task.get('owner',100)==uid
     result['participants']=len(task['entries'])
     result['mine']=next((entry for entry in task['entries'] if entry['uid']==uid),None)
@@ -177,7 +180,7 @@ def unlock(key:str, request:Request, payload:dict):
         inserted=connection.execute('insert or ignore into orders(key,buyer,task,miner,hs,price,share,reserve,at) values(?,?,?,?,?,?,?,?,?)',order)
         if inserted.rowcount:
             updated=connection.execute('update accounts set balance=balance-? where uid=? and balance>=?',(cost,buyer,cost))
-            require(updated.rowcount==1,'演示积分不足')
+            require(updated.rowcount==1,'积分不足')
     return {'unlocked':True}
 
 
@@ -245,6 +248,8 @@ class Operation(BaseModel):
     predictions:list[Prediction]=[]
     bidder:str=""
     note:str=""
+    bills:list[dict]=[]
+    csv:str=""
 
 
 @app.post('/api/tasks/{identifier}/{action}')
@@ -253,11 +258,21 @@ def operate(identifier:str, action:str, payload:Operation,request:Request):
         task=get_task(connection,identifier)
         require(task['version']==payload.version,'状态已变更，请刷新页面')
         if action in ('award','verify'):
-            require(task.get('owner',100)==request.state.uid,'只有任务发布者可以推进演示时钟')
+            require(task.get('owner',100)==request.state.uid,'只有任务发布者可以推进流程')
         if action=='submit':
             submit(task,request.state.uid,[item.model_dump() for item in payload.predictions],keys,payload.bidder,payload.note)
         elif action=='award':
             award(task)
+        elif action=='evidence':
+            require(task['stage']=='awarded','请先公布中标方')
+            contract=next(row for row in catalog.values() if row['url']==task['real']['url'])
+            start=date.fromisoformat(contract['details']['signed'])
+            report=compare(dict(url=task['real']['url'],hs=payload.bills[0]['hs'] if payload.bills else task['boq'][0]['hs'],
+                              tier='0',date=start.isoformat(),company=task['winner'],csv=payload.csv))
+            require(report['amount'] is not None,'提单证据不足')
+            task['bills']=[dict(bill=row['bill'],importer=row['importer'],hs=row['hs'],day=row['day'],
+                                units20=row['teu']-2*row['teu']//2,units40=row['teu']//2) for row in report['rows'] if row['reason']=='匹配']
+            task['billReport']=dict(total=report['amount'],at=now().isoformat(),source=task['real']['url'])
         elif action=='verify':
             settle(task,keys)
         elif action=='audit':

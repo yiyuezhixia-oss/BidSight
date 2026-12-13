@@ -1,1 +1,69 @@
-{"rows": [{"code": "47QSWC25F0029", "winner": "PCI AVIATION LLC", "start": "2025-01-07", "description": "DELIVERY ORDER 1 CASS FOT PRODUCTS", "amount": 33712538.02, "url": "https://www.usaspending.gov/award/CONT_AWD_47QSWC25F0029_4732_47QSWC25D0002_4732"}, {"code": "47PH0824F0038", "winner": "ROSS GROUP CONSTRUCTION CORPORATION, LLC", "start": "2024-09-18", "description": "CONSTRUCTION SERVICES FOR THE MODERNIZATION OF THE POWER AND ELECTRICAL SYSTEM AT THE VETERANS AFFAIRS AUSTIN INFORMATION TECHNOLOGY CENTER IN AUSTIN,TX.", "amount": 31135709.12, "url": "https://www.usaspending.gov/award/CONT_AWD_47PH0824F0038_4740_47PH0821D0012_4740"}, {"code": "47QSWC24F0038", "winner": "NATIONAL INSTRUMENTS CORP", "start": "2024-04-16", "description": "PMA260 CASS FOT NI PARTS ORDER 0001", "amount": 17249692.0, "url": "https://www.usaspending.gov/award/CONT_AWD_47QSWC24F0038_4732_47QSWC24D0001_4732"}, {"code": "47QSWC25F0167", "winner": "PCI AVIATION LLC", "start": "2025-09-16", "description": "DELIVERY ORDER 4 CASS FOT PRODUCTS", "amount": 13667574.96, "url": "https://www.usaspending.gov/award/CONT_AWD_47QSWC25F0167_4732_47QSWC25D0002_4732"}, {"code": "47PD0223F0083", "winner": "EASTERN CONSTRUCTION & ELECTRIC INC", "start": "2023-08-23", "description": "VETERANS ADMINISTRATION AND PHILADELPHIA INFORMATION TECHNOLOGY CENTER, ELECTRICAL EXPANSION PROJECT, 5000 WISSAHICKON AVENUE, PHILADELPHIA, PA 19144.", "amount": 6482573.4, "url": "https://www.usaspending.gov/award/CONT_AWD_47PD0223F0083_4740_47PD0223D0006_4740"}, {"code": "47PE0323C0005", "winner": "THE BIANDO GROUP LLC", "start": "2023-03-15", "description": "REPLACEMENT OF THE FIRE ALARM SYSTEM IN THE PEACHTREE SUMMIT FEDERAL BUILDING LOCATED IN ATLANTA, GA", "amount": 6333470.31, "url": "https://www.usaspending.gov/award/CONT_AWD_47PE0323C0005_4740_-NONE-_-NONE-"}, {"code": "47QSWC24F0044", "winner": "NATIONAL INSTRUMENTS CORP", "start": "2024-05-02", "description": "PMA260 CASS FOT NI PARTS ORDER 0002", "amount": 4659932.0, "url": "https://www.usaspending.gov/award/CONT_AWD_47QSWC24F0044_4732_47QSWC24D0001_4732"}, {"code": "47QSWC25F0072", "winner": "NATIONAL INSTRUMENTS CORP", "start": "2025-03-31", "description": "PMA260 CASS FOT NI PARTS ORDER 0007", "amount": 4356600.0, "url": "https://www.usaspending.gov/award/CONT_AWD_47QSWC25F0072_4732_47QSWC24D0001_4732"}], "at": "2026-12-13T07:57:36.188410+00:00"}
+{
+  "rows": [
+    {
+      "code": "47QSWC25F0029",
+      "winner": "PCI AVIATION LLC",
+      "start": "2025-01-07",
+      "description": "DELIVERY ORDER 1 CASS FOT PRODUCTS",
+      "amount": 33712538.02,
+      "url": "https://www.usaspending.gov/award/CONT_AWD_47QSWC25F0029_4732_47QSWC25D0002_4732"
+    },
+    {
+      "code": "47PH0824F0038",
+      "winner": "ROSS GROUP CONSTRUCTION CORPORATION, LLC",
+      "start": "2024-09-18",
+      "description": "CONSTRUCTION SERVICES FOR THE MODERNIZATION OF THE POWER AND ELECTRICAL SYSTEM AT THE VETERANS AFFAIRS AUSTIN INFORMATION TECHNOLOGY CENTER IN AUSTIN,TX.",
+      "amount": 31135709.12,
+      "url": "https://www.usaspending.gov/award/CONT_AWD_47PH0824F0038_4740_47PH0821D0012_4740"
+    },
+    {
+      "code": "47QSWC24F0038",
+      "winner": "NATIONAL INSTRUMENTS CORP",
+      "start": "2024-04-16",
+      "description": "PMA260 CASS FOT NI PARTS ORDER 0001",
+      "amount": 17249692.0,
+      "url": "https://www.usaspending.gov/award/CONT_AWD_47QSWC24F0038_4732_47QSWC24D0001_4732"
+    },
+    {
+      "code": "47QSWC25F0167",
+      "winner": "PCI AVIATION LLC",
+      "start": "2025-09-16",
+      "description": "DELIVERY ORDER 4 CASS FOT PRODUCTS",
+      "amount": 13667574.96,
+      "url": "https://www.usaspending.gov/award/CONT_AWD_47QSWC25F0167_4732_47QSWC25D0002_4732"
+    },
+    {
+      "code": "47PD0223F0083",
+      "winner": "EASTERN CONSTRUCTION & ELECTRIC INC",
+      "start": "2023-08-23",
+      "description": "VETERANS ADMINISTRATION AND PHILADELPHIA INFORMATION TECHNOLOGY CENTER, ELECTRICAL EXPANSION PROJECT, 5000 WISSAHICKON AVENUE, PHILADELPHIA, PA 19144.",
+      "amount": 6482573.4,
+      "url": "https://www.usaspending.gov/award/CONT_AWD_47PD0223F0083_4740_47PD0223D0006_4740"
+    },
+    {
+      "code": "47PE0323C0005",
+      "winner": "THE BIANDO GROUP LLC",
+      "start": "2023-03-15",
+      "description": "REPLACEMENT OF THE FIRE ALARM SYSTEM IN THE PEACHTREE SUMMIT FEDERAL BUILDING LOCATED IN ATLANTA, GA",
+      "amount": 6333470.31,
+      "url": "https://www.usaspending.gov/award/CONT_AWD_47PE0323C0005_4740_-NONE-_-NONE-"
+    },
+    {
+      "code": "47QSWC24F0044",
+      "winner": "NATIONAL INSTRUMENTS CORP",
+      "start": "2024-05-02",
+      "description": "PMA260 CASS FOT NI PARTS ORDER 0002",
+      "amount": 4659932.0,
+      "url": "https://www.usaspending.gov/award/CONT_AWD_47QSWC24F0044_4732_47QSWC24D0001_4732"
+    },
+    {
+      "code": "47QSWC25F0072",
+      "winner": "NATIONAL INSTRUMENTS CORP",
+      "start": "2025-03-31",
+      "description": "PMA260 CASS FOT NI PARTS ORDER 0007",
+      "amount": 4356600.0,
+      "url": "https://www.usaspending.gov/award/CONT_AWD_47QSWC25F0072_4732_47QSWC24D0001_4732"
+    }
+  ],
+  "at": "2026-12-13T16:58:28.333273+00:00"
+}

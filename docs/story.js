@@ -93,7 +93,7 @@ export const incentive=`<section class="chapter"><div class="inside">
 
 let observer;
 const rail=document.querySelector('#rail');
-rail.innerHTML=['首页','业务原理','三方角色','激励与子网','工作台'].map((name,index)=>
+if(rail)rail.innerHTML=['首页','业务原理','三方角色','激励与子网','工作台'].map((name,index)=>
   `<button data-slide="${index}" aria-label="${name}" title="${name}"></button>`).join('');
 const sections=()=>[...document.querySelectorAll('#banner,.chapter')];
 document.addEventListener('click',event=>{
@@ -103,6 +103,7 @@ document.addEventListener('click',event=>{
 export function setupStory(){
   observer?.disconnect();
   const pages=sections();
+  if(!rail||!pages.length)return;
   observer=new IntersectionObserver(entries=>{
     for(const entry of entries){
       entry.target.classList.toggle('visible',entry.isIntersecting);

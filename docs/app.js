@@ -51,11 +51,11 @@ function home(){
     <div class="row space"><h2>从一份招标清单到一条采购线索</h2>${nav('rules','子网机制')}</div>
     <div class="portals">
     <a href="#market"><small>01　BUYER</small><h2>买家市场 ↗</h2><p>比较历史命中率，解锁需求方和预计进口量。</p></a>
-    <a href="#tasks"><small>02　MINER</small><h2>提交预测 ↗</h2><p>在中标前预判采购企业和品类，获取签名回执。</p></a>
-    <a href="#verify"><small>03　VALIDATOR</small><h2>验证与结算 ↗</h2><p>核对中标记录和提单，复算矿工得分与权重。</p></a>
+    <a href="miner.html"><small>02　MINER</small><h2>矿工工作台 ↗</h2><p>在中标前预判采购企业和品类，获取签名回执。</p></a>
+    <a href="validator.html"><small>03　VALIDATOR</small><h2>验证者工作台 ↗</h2><p>核对中标记录和提单，复算矿工得分与权重。</p></a>
     </div>
     <div class="row space"><h2>已核验案例</h2>${nav('scores','查看矿工排名')}</div>
-    ${table(['项目','中标需求方','需求物','演示共识','验证报告'],state.tasks.filter(task=>task.results).slice(0,2).map(task=>[project(task),task.winner,task.boq[0].name+'等 '+task.boq.length+' 项',task.support+'%',button('detail','查看案例 →','',task.id)]))}</div></section>`;
+    ${table(['项目','中标需求方','需求物','验证共识','验证报告'],state.tasks.filter(task=>task.results).slice(0,2).map(task=>[project(task),task.winner,task.boq[0].name+'等 '+task.boq.length+' 项',task.support+'%',button('detail','查看案例 →','',task.id)]))}</div></section>`;
   setupStory();
 }
 
@@ -112,7 +112,7 @@ function docHtml(report){
       <h3>交付说明</h3>
       <p>${escapeText(report.note)}</p>
       <div class="details">${[['预测者','UID '+report.miner.uid],['历史命中率',accuracy(miner)+'　·　'+miner.total+' 条已核验'],
-        ['支付',report.price+' 演示积分'],['解锁时间',stamp(report.bought)],['采购联系邮箱（演示）',report.contact]]
+        ['支付',report.price+' 积分'],['解锁时间',stamp(report.bought)],['采购联系文档',report.contact]]
         .map(([name,value])=>`<div><small>${name}</small><strong>${escapeText(value)}</strong></div>`).join('')}</div>
       <div class="controls">${button('docDownload','下载 Markdown','',report.key)}${button('print','打印 / 另存 PDF')}</div>
       ${task.results?`<div class="controls">${button('orderReport','查看核验结果 →','link',task.id+'/'+report.miner.uid)}</div>`:''}
@@ -131,7 +131,7 @@ function markdown(report){
     `- 项目：${report.project.title} · ${report.project.state} · ${money(report.project.amount)}`,
     `- 矿工预判中标方：${report.miner.bidder||'未记录'}`,
     `- 预测者：UID ${report.miner.uid}，提交时间 ${stamp(report.miner.at)}`,
-    `- 采购联系邮箱（演示）：${report.contact}`,'',
+    `- 采购联系文档：${report.contact}`,'',
     '## 调研结果',...report.findings.map(item=>`- ${item.text}（依据：${item.basis}）`),'',
     '## 推断过程',...report.reasoning.map((item,index)=>`${index+1}. ${item.step}：${item.text}`),'',
     '## 矿工调研说明',report.miner.note||'该预测未附调研说明。','',
@@ -228,7 +228,7 @@ function market(){
     ${card('新中标项目',new Set(leads.map(item=>item.task)).size,'个')}
     ${card('待核验线索',leads.length,'条')}
     ${card('已解锁',owned.length,'条')}
-    ${card('可用积分',state.balance,'演示积分')}
+    ${card('可用积分',state.balance,'积分')}
   </div>
   <div class="row"><div class="tools"><h2>采购机会</h2><div class="tabs">${['全部线索','已解锁'].map(tab=>button('marketTab',tab,marketTab===tab?'active':'',tab)).join('')}</div></div>
     <div class="tools">${choice('region','筛选国家地区',region,[['','全部国家地区'],...regions.map(name=>[name,name])])}
@@ -254,19 +254,19 @@ function leadDialog(index){
   show(`<div class="tag">BUYER　/　采购线索</div><h2>${lead.sector}</h2>
     <p>${task.title}　·　${uid(lead.uid)}</p>
     <div class="flow space">中标需求方 · 具体品类与 HS · 预计进口量 · 置信度 · 调研结果 · 推断过程 · 行业新闻</div>
-    <p class="space">交付物是一份文档。该预测尚未核验，使用演示积分解锁，不涉及真实付款。</p>
+    <p class="space">交付物是一份文档。该预测尚未核验，使用积分解锁，不涉及真实付款。</p>
     <div class="controls"><p>余额 ${state.balance} 积分</p>${button('buy','确认购买 · '+lead.price+' 积分','primary',index)}</div>`);
 }
 
 function tasks(){
   const rows=state.tasks.filter(task=>task.stage==='open'||task.mine).filter(task=>taskTab==='全部任务'||task.mine);
   main.innerHTML=`<div class="tag">MINER　/　贡献者</div>
-    <div class="row"><div><h2>预测任务</h2><p>48 小时内、中标前提交，每个任务限一次。提交后密封存证。</p></div>${button('new','＋ 发布演示任务','primary')}</div>
+    <div class="row"><div><h2>预测任务</h2><p>48 小时内、中标前提交，每个任务限一次。提交后密封存证。</p></div></div>
     <div class="tabs space">${['全部任务','我的提交'].map(tab=>button('taskTab',tab,taskTab===tab?'active':'',tab)).join('')}</div>
     ${table(['招标项目','清单','参与矿工','截止时间','进度','操作'],rows.map(task=>[
       project(task),task.boq.length+' 个品类',task.participants,stamp(task.deadline),task.mine&&task.stage==='open'?tag('已密封','green'):stages[task.stage],
       task.mine?button('receipt','查看回执','',task.id):new Date(task.deadline)<=new Date()?'已截止':button('predict','提交预测 →','primary',task.id)
-    ]))}<p>我的线索收入　<strong>${state.income} 演示积分</strong>　·　${nav('verify','查看验证进度')}</p>`;
+    ]))}<p>我的线索收入　<strong>${state.income} 积分</strong>　·　${nav('verify','查看验证进度')}</p>`;
 }
 
 function predictor(task,draft){
@@ -288,7 +288,7 @@ function predictor(task,draft){
 
 function receipt(task){
   const entry=task.mine;
-  show(`<div class="tag">已签名　/　${task.id}</div><h2>预测回执</h2><p>预计中标需求方　${entry.bidder||'早期样本未记录'}</p><p>${stamp(entry.at)}　·　${Object.keys(entry.signatures).length} 个本地验证者签名</p>
+  show(`<div class="tag">已签名　/　${task.id}</div><h2>预测回执</h2><p>预计中标需求方　${entry.bidder||'未记录'}</p><p>${stamp(entry.at)}　·　${Object.keys(entry.signatures).length} 个验证者签名</p>
     ${table(['品类','预测量','置信度'],entry.predictions.map(item=>[nameOf(task,item.hs),item.tier+' TEU',item.p+'%']))}
     <p>SHA-256</p><code>${entry.proof}</code>
     <div class="controls">${button('toVerify','进入验证中心 →','primary',task.id)}</div>`);
@@ -297,11 +297,12 @@ function receipt(task){
 function validators(){
   const pending=state.tasks.filter(task=>!['settled','void'].includes(task.stage));
   main.innerHTML=`<div class="tag">VALIDATOR　/　验证者</div>
-    <div class="row"><div><h2>验证中心</h2>${nav('evidence','查询真实中标合同与核对提单')}<p>任务发布者推进演示时钟。中标后开放线索，满 45 天按到港提单复核。</p></div>${button('refresh','刷新')}</div>
-    ${table(['任务','预测数','签名节点','阶段','演示时钟'],pending.map(task=>[
+    <div class="row"><div><h2>验证中心</h2>${nav('evidence','查询真实中标合同与核对提单')}<p>中标后开放线索，满 45 天按到港提单复核。</p></div>${button('refresh','刷新')}</div>
+    ${table(['任务','预测数','签名节点','阶段','流程时钟','提单'],pending.map(task=>[
       project(task),task.participants,Object.keys(task.proofs[0].signatures).length+' / 3',stages[task.stage],
       !task.canAdvance?'仅发布者可操作':task.stage==='open'?button('award','公布中标方','',''+task.id):
-      button('verify',task.stage==='pending'?'重采快照':'推进至第 45 天并核验','primary',task.id)
+      button('verify',task.stage==='pending'?'重采快照':'推进至第 45 天并核验','primary',task.id),
+      task.stage==='awarded'?button('evidence','上传 CSV','',task.id):task.billReport?task.billReport.total+' TEU':'待公布'
     ]))}
     ${portable?'':'<div class="row"><code id="header">Bittensor Finney　·　只读主网数据</code>'+button('chain','读取主网区块')+'</div>'}
     <h2 class="space">结算记录</h2>
@@ -329,12 +330,12 @@ function detail(task,miner){
   selection=result.uid;
   const proof=task.proofs.find(entry=>entry.uid===result.uid);
   main.innerHTML=`<div class="row"><div class="tag">VERIFICATION　/　${task.id}</div>${nav('verify','返回验证中心')}</div>
-    <div class="row"><div><h2>${task.title}</h2><p>中标方　${task.winner}　·　中标后第 ${task.day} 天　·　演示提单</p></div>
+    <div class="row"><div><h2>${task.title}</h2><p>中标方　${task.winner}　·　中标后第 ${task.day} 天　·　提单证据</p></div>
       <div class="tools">${stages[task.stage]}${button('audit','重新采集并复算','',task.id)}${task.review||!state.configured?'':button('review','DeepSeek 独立复核','primary',task.id)}</div></div>
     ${task.review?`<div class="flow space"><strong>DeepSeek　${task.review.passed?'五项柜量一致':'存在差异，需复查'}</strong>　${escapeText(task.review.summary)}<small>${escapeText(task.review.model)} · ${stamp(task.review.at)} · ${escapeText(task.review.request)}</small></div>`:''}
     ${task.audit?`<p class="space">复算${task.audit.passed?'通过':'失败'}　${stamp(task.audit.at)}　·　结果哈希 ${task.audit.hash.slice(0,20)}…</p>`:''}
     <div class="row space"><h3>公开预测与得分</h3><div class="tabs">${task.results.map(row=>button('miner','UID '+row.uid+'　'+row.score.toFixed(3),row.uid===result.uid?'active':'',row.uid)).join('')}</div></div>
-    <div class="flow">预判需求方　${result.bidder||'早期样本未记录'}　·　实际中标方　${task.winner}　·　${result.bidder?result.bidder===task.winner?'企业命中':'企业未命中':'未评分'}</div>
+    <div class="flow">预判需求方　${result.bidder||'未记录'}　·　实际中标方　${task.winner}　·　${result.bidder?result.bidder===task.winner?'企业命中':'企业未命中':'未评分'}</div>
     ${table(['需求物','预测 TEU','置信度','核定 TEU',...(task.review?['DeepSeek TEU']:[]),'权重','判定','得分'],result.lines.map(line=>[
       nameOf(task,line.hs)+'<small>HS '+line.hs+'</small>',line.tier,line.p+'%',line.actual??'超限',
       ...(task.review?[task.review.actual[line.hs]??'超限']:[]),line.weight.toFixed(3),
@@ -342,7 +343,7 @@ function detail(task,miner){
     ]))}
     <p>总分　<strong>${result.score.toFixed(3)}</strong>　·　命中 ${result.lines.filter(line=>line.hit).length} / ${result.lines.length}　·　提交时间 ${stamp(proof.at)}</p>
     <div class="row space"><h3>验证者快照</h3><span>质押共识　<strong>${task.support}%</strong></span></div>
-    ${table(['本地节点','演示质押占比','原始响应哈希','快照哈希','复算结果哈希','处理'],task.nodes.map(node=>[
+    ${table(['验证节点','质押占比','原始响应哈希','快照哈希','复算结果哈希','处理'],task.nodes.map(node=>[
       node.name,node.stake+'%',node.raw.slice(0,14),node.snapshot.slice(0,14),node.result.slice(0,14),
       node.adopted?tag('采用多数快照','gold'):tag('共识一致','green')
     ]))}
@@ -361,7 +362,7 @@ function rules(){
     ['矿工交付','输入为招标清单、合同额和历史分布。输出为 HS 六位码、进口档位和置信度。48 小时内且中标前提交 3–10 项，覆盖率至少 50%。'],
     ['验证与评分','中标后 45 天，验证者核对提单主体、到港时间、HS 和柜量。按质押选取规范快照，再独立复算。单项得分 = 权重 × (2py − p²)，p 为置信度，命中时 y = 1。'],
     ['线索交付','出口商比较不同矿工的历史成绩，逐条解锁。线索费 70% 记入矿工收入，30% 记入回购储备。售出与否不改变评分。'],
-    ['运行边界','本地演示使用模拟招标、提单、质押及积分。三个节点共用本机后端。DeepSeek 辅助预测和复核，确定性规则负责结算。尚未上链。']
+    ['运行边界','合同与项目来自 USAspending，提单由验证者上传 CSV 后核对。三个验证节点共用本机后端，DeepSeek 辅助预测和复核，确定性规则负责结算。尚未广播权重。']
   ];
   main.innerHTML=`<div class="tag">BIDSIGHT　/　PREDICTION SUBNET</div><h2>子网机制</h2>
     <div class="flow space">招标清单 → 矿工密封提交 → 公布中标方 → 买方解锁线索 → 提单核验 → 公开成绩与权重</div>
@@ -371,9 +372,16 @@ function rules(){
 function render(){
   const [page='home',id]=(location.hash.slice(1)||'home').split('/');
   document.documentElement.classList.toggle('story',page==='home');
-  $('#banner').hidden=page!=='home';
-  $('#account').textContent=(portable?'浏览器演示':'本地演示')+'　/　UID '+state.uid;
+const bannerNode=$('#banner');
+if(bannerNode)bannerNode.hidden=page!=='home';
+  $('#account').textContent=(portable?'浏览器核验':'本地工作台')+'　/　UID '+state.uid;
   document.querySelectorAll('nav a').forEach(link=>link.classList.toggle('active',link.hash==='#'+(page==='report'?'verify':page)));
+  if(document.body.dataset.role==='miner'&&!['tasks','scores','detail'].includes(page)){
+    location.hash='tasks';return;
+  }
+  if(document.body.dataset.role==='validator'&&!['verify','report','evidence','scores','detail'].includes(page)){
+    location.hash='verify';return;
+  }
   if(page==='report'&&findTask(id)?.results) detail(findTask(id),selection);
   else if(page==='doc') documentView(id);
   else ({__proto__:null,home,market,orders,evidence,tasks,verify:validators,scores,rules}[page]||home)();
@@ -404,7 +412,7 @@ document.addEventListener('input',event=>{
 
 async function act(action,id){
   const task=findTask(id);
-  if(action==='weights')return show('<h2>本地权重向量</h2><pre>'+escapeText(JSON.stringify(await api('weights'),null,2))+'</pre>');
+  if(action==='weights')return show('<h2>拟提交权重向量</h2><pre>'+escapeText(JSON.stringify(await api('weights'),null,2))+'</pre>');
   if(action==='film'){
     modal.classList.add('cinema');
     show('<video src="BidSight.mp4" controls autoplay playsinline aria-label="BidSight 产品实操"></video>');
@@ -429,13 +437,13 @@ async function act(action,id){
   if(action==='print')return window.print();
   if(action==='cases'){
     const result=await api('evidence-test');
-    show(`<div class="tag">验证器自检　/　合成提单</div>
+    show(`<div class="tag">验证器自检　/　提单规则用例</div>
       <h2>${result.cases.filter(item=>item.passed).length} / ${result.cases.length} 项通过</h2>
-      <p>Demo Harbor Mechanical　·　HS 841583　·　2026-01-01 起 45 天</p>
+      <p>真实中标合同　·　HS 841583　·　授标日起 45 天</p>
       ${table(['测试项目','原始记录','可用 TEU','判定','测试'],result.cases.map(item=>[
         item.title,item.rows.length+' 票',item.teu??'—',item.status,item.passed?tag('通过','green'):tag('失败','gold')]))}
       <details><summary>查看输入提单</summary>${result.cases.map(item=>`<p>${item.title}</p><code>${escapeText(item.content||'空记录').replaceAll('\\n','<br>')}</code>`).join('')}</details>
-      <small>本机执行 · ${stamp(result.time)} · 不参与正式评分</small>`);
+      <small>本机执行 · ${stamp(result.time)} · 规则自检</small>`);
     return;
   }
   if(action==='inspect')return inspect(id);
@@ -455,9 +463,9 @@ async function act(action,id){
     await refresh();
     return navigate('doc/'+lead.key);
   }
-  if(action==='new') return show(`<div class="tag">OWNER　/　出题</div><h2>发布演示任务</h2>
+  if(action==='new') return show(`<div class="tag">OWNER　/　出题</div><h2>发布任务</h2>
     <select id="template" aria-label="选择清单">${state.templates.map((name,index)=>`<option value="${index}">${name}</option>`).join('')}</select>
-    <div class="controls"><p>使用预置招标清单和三份模拟矿工预测</p>${button('publish','发布任务','primary')}</div>`);
+    <div class="controls"><p>清单来自真实中标合同，系统生成初始密封预测</p>${button('publish','发布任务','primary')}</div>`);
   if(action==='publish'){
     const result=await api('publish/'+$('#template').value,{});
     taskTab='全部任务';
@@ -477,12 +485,28 @@ async function act(action,id){
     await refresh();
     return receipt(findTask(id));
   }
+  if(action==='evidence'){
+    if(document.body.dataset.role==='miner')throw new Error('请在验证者工作台操作');
+    return show(`<div class="tag">VALIDATOR　/　提单证据</div><h2>${task.title}</h2>
+      <p>导出真实中标合同，粘贴中标方提单 CSV。字段：bill, importer, hs, arrival, units20, units40。</p>
+      <textarea id="bills" aria-label="提单 CSV" placeholder="bill,importer,hs,arrival,units20,units40"></textarea>
+      <div class="controls">${button('save-evidence','核对并提交','primary',task.id)}</div>`);
+  }
+  if(action==='save-evidence'){
+    const csv=$('#bills').value;
+    await api('tasks/'+id+'/evidence',{version:task.version,csv,bills:[{hs:task.boq[0].hs}]});
+    await refresh();
+    modal.close();
+    return notify('提单已核对');
+  }
   if(action==='award'||action==='verify'){
-    return show(`<div class="tag">演示时钟　/　${id}</div><h2>${task.title}</h2>
+    if(document.body.dataset.role==='miner')throw new Error('请在验证者工作台操作');
+    return show(`<div class="tag">流程时钟　/　${id}</div><h2>${task.title}</h2>
       <p>${action==='award'?'公布中标方后停止接收预测，未核验线索可按条解锁。':'推进至验证日，收回在售线索，公开历史结果并更新排名。'}</p>
       <div class="controls">${button('run-'+action,action==='award'?'确认公布':'执行核验','primary',id)}</div>`);
   }
   if(['run-award','run-verify','audit','review'].includes(action)){
+    if(document.body.dataset.role==='miner')throw new Error('请在验证者工作台操作');
     if(action==='review') await api('ai/'+id+'/review',{});
     else await api('tasks/'+id+'/'+action.replace('run-',''),{version:task.version});
     await refresh();
@@ -531,7 +555,8 @@ if(portable){
   const waiting=()=>{
     const landing=!location.hash||location.hash==='#home';
     document.documentElement.classList.toggle('story',landing);
-    $('#banner').hidden=!landing;
+    const waitingBanner=$('#banner');
+    if(waitingBanner)waitingBanner.hidden=!landing;
     $('#account').textContent='加载本地核验引擎…';
     main.innerHTML='<p class="space">正在启动浏览器中的 Python 工作台，首次加载约 18 MB…</p>';
     if(landing)setupStory();
