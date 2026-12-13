@@ -1,0 +1,37 @@
+<!doctype html>
+<html data-portable lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>BidSight · 跨境采购预测子网</title>
+  <link rel="icon" href="mark.svg">
+  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="story.css">
+  <script defer src="land.js"></script>
+  <script defer src="globe.js"></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header><div class="wrap row">
+    <a class="brand" href="#home"><img src="mark.svg" width="36" alt="">BidSight</a>
+    <nav><a href="#home">首页</a><a href="#market">买家市场</a><a href="#orders">我的采购</a><a href="#tasks">矿工预测</a><a href="#verify">验证中心</a><a href="#evidence">中标数据</a><a href="#scores">公开成绩</a><a href="#rules">子网机制</a></nav>
+    <div class="account" id="account">本地工作台</div>
+  </div></header>
+  <div id="banner">
+    <div class="wrap">
+      <div class="art" aria-hidden="true"><canvas width="1760" height="1000" id="earth"></canvas><canvas width="1760" height="1000" id="signals"></canvas></div>
+      <div class="copy"><div class="tag">BITTENSOR　/　PREDICTION SUBNET</div>
+      <h1>中标之后，<br>谁会<span>进口什么？</span></h1>
+      <p>按品类解锁中标企业的进口量预测，决定先给谁报价。</p>
+      <div class="quick"><a href="#market">进入买家市场　↗</a><a href="#evidence">核对合同与提单 ↗</a></div>
+      <div class="roles"><a href="#tasks">提交预测 ↗</a><a href="#verify">验证中心 ↗</a></div></div>
+      <button class="down" data-slide="1">01　/　04　　　向下探索　↓</button>
+    </div>
+  </div>
+  <main class="wrap" id="main">读取工作台…</main>
+  <aside id="rail" aria-label="首页章节"></aside>
+  <footer class="wrap row"><span>BidSight　/　拟建子网　·　演示项目与积分　·　本地验证节点</span><a href="https://subnetradar.com/alpha/screener" target="_blank" rel="noopener">SubnetRadar ↗</a></footer>
+  <dialog><form method="dialog"><button aria-label="关闭" class="close">×</button></form><div id="panel"></div></dialog>
+  <div role="status" id="notice" hidden></div>
+</body>
+</html>
