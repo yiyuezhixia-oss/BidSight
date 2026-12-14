@@ -22,6 +22,20 @@ let state, selection, noticeTimer;
 let marketTab='全部线索', category='', region='', minScore=0, sortBy='', taskTab='全部任务';
 const portable=document.documentElement.hasAttribute('data-portable');
 const browserRuntime=portable?import('./browser.js').then(module=>module.start()):null;
+let snapshotRequested=false;
+
+async function snapshot(){
+  if(snapshotRequested)return null;
+  snapshotRequested=true;
+  try{
+    const response=await fetch('./preview.json',{cache:'no-store'});
+    if(!response.ok)return null;
+    const preview=await response.json();
+    return preview.state||null;
+  }catch{
+    return null;
+  }
+}
 
 async function api(path,body){
   if(portable)return (await browserRuntime)(path,body);
@@ -599,8 +613,25 @@ if(portable){
   waiting();
   window.addEventListener('hashchange',()=>{if(!state){waiting();window.scrollTo(0,0)}});
 }
-refresh().then(()=>{booted=true}).catch(error=>{
-  $('#account').textContent='加载失败';
-  main.textContent='获取数据失败 · '+error.message;
-});
+(async()=>{
+  const preview=portable?await snapshot():null;
+  if(preview&&document.body.dataset.role){
+    state=preview;
+    render();
+    booted=true;
+    try{state=await api('state');render()}catch{return}
+    return;
+  }
+  try{
+    if(preview){state=preview;render()}
+    state=await api('state');
+    render();
+  }catch(error){
+    if(preview)return;
+    $('#account').textContent='加载失败';
+    main.textContent='获取数据失败 · '+error.message;
+    return;
+  }
+  booted=true;
+})();
 
