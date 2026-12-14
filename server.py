@@ -33,6 +33,10 @@ def decode(record):
 
 
 MODEL = 'deepseek-flash'
+MINER_RATE = 7
+VALIDATOR_RATE = 1
+RESERVE_RATE = 2
+SPLIT_TOTAL = 10
 app = FastAPI(title='BidSight', version='1.0')
 app.include_router(router)
 ai_lock = Lock()
@@ -64,8 +68,9 @@ def get_task(connection, identifier):
 
 with database() as initial:
     initial.execute('create table if not exists projects(id text primary key,body text)')
-    initial.execute('create table if not exists accounts(uid integer primary key,token text unique,balance integer)')
-    initial.execute('create table if not exists orders(buyer integer,task text,miner integer,hs text,price integer,share integer,reserve integer,at text,primary key(buyer,task,miner,hs))')
+    initial.execute('create table if not exists accounts(uid integer primary key,token text unique,balance integer,earned integer default 0,validator_earned integer default 0)')
+    initial.execute('create table if not exists ledger(entry text primary key,uid integer,kind text,amount integer,at text)')
+    initial.execute('create table if not exists orders(buyer integer,task text,miner integer,hs text,price integer,share integer,reserve integer,validator_share integer,at text,primary key(buyer,task,miner,hs))')
     columns=[row[1] for row in initial.execute('pragma table_info(orders)')]
     if 'key' not in columns:
         initial.execute('alter table orders add column key text')
@@ -75,6 +80,11 @@ with database() as initial:
                 for item in entry['predictions']:
                     initial.execute('update orders set key=? where task=? and miner=? and hs=? and key is null',
                                     (lead_key(identifier,entry['uid'],item['hs'],entry['salt']),identifier,entry['uid'],item['hs']))
+    columns=[row[1] for row in initial.execute('pragma table_info(orders)')]
+    if 'validator_share' not in columns:
+        initial.execute('alter table orders add column validator_share integer default 0')
+        initial.execute('update orders set validator_share=share//7 where validator_share=0')
+        initial.execute('update orders set share=price*7//10, reserve=price-price*7//10-share//7 where reserve+validator_share!=price')
     initial.execute('create table if not exists validators(name text primary key,seed blob)')
     for node in STAKES:
         initial.execute('insert or ignore into validators values (?,?)',(node,vault.encrypt(os.urandom(32))))
@@ -88,6 +98,8 @@ with database() as initial:
             if index>=2:
                 award(sample)
             save(initial,sample)
+    for uid in range(100,103):
+        initial.execute('insert or ignore into accounts(uid,token,balance) values(?,?,500)',(uid,f'validator-{uid}'))
 
 
 @app.middleware('http')
@@ -108,8 +120,8 @@ async def local_only(request:Request, call_next):
             account=connection.execute('select uid from accounts where token=?',(digest(token),)).fetchone()
             if not account:
                 token=secrets.token_urlsafe(32)
-                uid=100+connection.execute('select count(*) from accounts').fetchone()[0]
-                connection.execute('insert into accounts values(?,?,?)',(uid,digest(token),500))
+                uid=103+connection.execute('select count(*) from accounts').fetchone()[0]
+                connection.execute('insert into accounts(uid,token,balance) values(?,?,500)',(uid,digest(token)))
             else:
                 uid=account[0]
             request.state.uid=uid
@@ -163,8 +175,8 @@ def deliver(task, entry, item, price, bought):
 
 def economy(connection, uid, purchases):
     ledger=[]
-    rows=connection.execute('select task,miner,hs,price,share,reserve,at,key,buyer from orders order by at desc').fetchall()
-    for identifier,miner,hs,cost,share,reserve,at,key,buyer in rows:
+    rows=connection.execute('select task,miner,hs,price,share,reserve,validator_share,at,key,buyer from orders order by at desc').fetchall()
+    for identifier,miner,hs,cost,share,reserve,validator_share,at,key,buyer in rows:
         result=None
         try:
             task=get_task(connection,identifier)
@@ -176,22 +188,24 @@ def economy(connection, uid, purchases):
             line=next((line for line in result['lines'] if line['hs']==hs),None)
             hit=line['hit'] if line else None
         ledger.append(dict(key=key,task=identifier,miner=miner,hs=hs,buyer=buyer,
-                           price=cost,share=share,reserve=reserve,at=at,hit=hit))
+                           price=cost,share=share,reserve=reserve,validatorShare=validator_share,at=at,hit=hit))
     income=sum(row['share'] for row in ledger if row['miner']==uid)
     spend=sum(row['price'] for row in ledger if row['buyer']==uid)
     hits=[row for row in ledger if row['hit'] is not None]
+    validator_income=sum(row['validatorShare'] for row in ledger)
     return dict(
         ledger=ledger,
         buyerSpend=spend,
         buyerValue=sum(row['price'] for row in ledger if row['buyer']==uid and row['hit']),
         buyerLoss=sum(row['price'] for row in ledger if row['buyer']==uid and row['hit'] is False),
         minerIncome=income,
+        validatorIncome=validator_income,
         reserve=sum(row['reserve'] for row in ledger),
         volume=sum(row['price'] for row in ledger),
         settledOrders=len(hits),
         winningOrders=sum(1 for row in hits if row['hit']),
         losingOrders=sum(1 for row in hits if not row['hit']),
-        priceTiers={'high':20,'standard':10,'split':[7,3]})
+        priceTiers={'high':20,'standard':10,'split':[MINER_RATE,VALIDATOR_RATE,RESERVE_RATE]})
 
 
 @app.post('/api/unlock/{key}')
@@ -209,11 +223,26 @@ def unlock(key:str, request:Request, payload:dict):
         require(buyer!=miner,'不能购买自己的预测')
         cost=price(next(row for row in standings(tasks) if row['uid']==miner))
         require(payload.get('price')==cost,'价格已更新，请刷新')
-        order=(key,buyer,identifier,miner,hs,cost,cost*7//10,cost*3//10,now().isoformat())
-        inserted=connection.execute('insert or ignore into orders(key,buyer,task,miner,hs,price,share,reserve,at) values(?,?,?,?,?,?,?,?,?)',order)
+        miner_share=cost*MINER_RATE//SPLIT_TOTAL
+        validator_share=cost*VALIDATOR_RATE//SPLIT_TOTAL
+        reserve_share=cost-miner_share-validator_share
+        at=now().isoformat()
+        order=(key,buyer,identifier,miner,hs,cost,miner_share,reserve_share,validator_share,at)
+        inserted=connection.execute('insert or ignore into orders(key,buyer,task,miner,hs,price,share,reserve,validator_share,at) values(?,?,?,?,?,?,?,?,?,?)',order)
         if inserted.rowcount:
             updated=connection.execute('update accounts set balance=balance-? where uid=? and balance>=?',(cost,buyer,cost))
             require(updated.rowcount==1,'积分不足')
+            connection.execute('update accounts set balance=balance+?, earned=earned+? where uid=?',(miner_share,miner_share,miner))
+            for node in STAKES:
+                node_share=validator_share if node=='V01' else 0
+                connection.execute('update accounts set balance=balance+?, validator_earned=validator_earned+? where uid=?',
+                                   (node_share,node_share,100+list(STAKES).index(node)))
+            entries=[(key+':buyer',buyer,'buyer',-cost,at),(key+':miner',miner,'miner',miner_share,at),
+                     (key+':reserve',100,'reserve',reserve_share,at)]
+            for index,node in enumerate(STAKES):
+                node_share=validator_share if node=='V01' else 0
+                entries.append((key+':'+node,100+index,'validator',node_share,at))
+            connection.executemany('insert into ledger values(?,?,?,?,?)',entries)
     return {'unlocked':True}
 
 
@@ -232,7 +261,8 @@ def state(request:Request):
             item=next(item for item in entry['predictions'] if item['hs']==hs)
             purchases.append(deliver(task, entry, item, cost, at))
             orders[(identifier,miner,hs)]=cost
-        balance=connection.execute('select balance from accounts where uid=?',(uid,)).fetchone()[0]
+        account=connection.execute('select balance,earned,validator_earned from accounts where uid=?',(uid,)).fetchone()
+        balance=account[0]
         flow=economy(connection,uid,purchases)
     miners=standings(tasks)
     prices={row['uid']:price(row) for row in miners}
@@ -253,6 +283,7 @@ def state(request:Request):
                 leads.append(lead)
     return dict(tasks=[visible(task,uid) for task in tasks],
                 miners=miners, orders=purchases, leads=leads, balance=balance, income=flow['minerIncome'],flow=flow,uid=uid,tiers=TIERS,model=MODEL,
+                earned=account[1], validatorEarned=account[2],
                 configured=bool(os.getenv('DEEPSEEK_API_KEY')),
                 validators={name:key.public_key().public_bytes_raw().hex() for name,key in keys.items()},
                 templates=[project[0] for project in PROJECTS])

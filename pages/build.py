@@ -93,7 +93,9 @@ news_file=base/'News.json'
 news_snapshot=json.loads(news_file.read_text(encoding='utf8')) if news_file.exists() else {}
 code+="NEWS_SNAPSHOT = "+json.dumps(news_snapshot,ensure_ascii=False)+"\n"
 code+=block(server,'ROOT =','app = FastAPI')+block(server,'@contextmanager',"@app.middleware")
-code+="""    initial.execute("insert or ignore into accounts values(100,'demo',500)")
+code+="""    for uid in range(100,103):
+        initial.execute("insert or ignore into accounts(uid,token,balance) values(?,?,500)",(uid,'validator-'+str(uid)))
+    initial.execute("insert or ignore into accounts(uid,token,balance) values(100,'demo',500)")
 """
 code+=block(server,'def visible','class Prediction')+block(server,'def operate','def deepseek')+block(server,'def weights','app.mount')
 code+="""

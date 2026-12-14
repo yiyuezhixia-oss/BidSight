@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 temporary = tempfile.TemporaryDirectory()
 os.environ['BIDSIGHT_DB'] = str(Path(temporary.name)/'test.sqlite')
 import server
-from engine import digest, check, tier
+from engine import digest, check, tier, REAL_PROJECTS
 from verify import verify
 
 
@@ -17,6 +17,10 @@ class Flow(unittest.TestCase):
     def test_private_until_settlement(self):
         seller, buyer, visitor = [TestClient(server.app) for _ in range(3)]
         identity = seller.get('/api/state').json()['uid']
+        start=seller.get('/api/state').json()
+        with server.database() as connection:
+            start_accounts={uid:(balance,earned,validator_earned) for uid,balance,earned,validator_earned in
+                            connection.execute('select uid,balance,earned,validator_earned from accounts')}
         identifier = seller.post('/api/publish/0',json={}).json()['id']
         def task(client):
             return next(item for item in client.get('/api/state').json()['tasks'] if item['id']==identifier)
@@ -61,16 +65,18 @@ class Flow(unittest.TestCase):
         self.assertNotIn('hs',listing(buyer)[0])
         self.assertEqual({lead['sector'] for lead in listing(buyer)},{'暖通设备','电梯设备','电气控制','阀门五金','钢结构'})
         path='/api/unlock/'+next(lead for lead in listing(buyer) if lead['sector']=='暖通设备')['key']
+        lead_key=path.rsplit('/',1)[1]
         self.assertEqual(seller.post(path,json={'price':10}).status_code,409)
         for _ in range(2):
             self.assertEqual(buyer.post(path,json={'price':10}).status_code,200)
-        self.assertEqual(buyer.get('/api/state').json()['balance'],490)
-        self.assertEqual(seller.get('/api/state').json()['income'],7)
+        self.assertEqual(buyer.get('/api/state').json()['balance'],start['balance']-10)
+        self.assertEqual(seller.get('/api/state').json()['income'],start['income']+7)
         flow=buyer.get('/api/state').json()['flow']
-        self.assertEqual(flow['volume'],10)
+        self.assertEqual(flow['volume'],start['flow']['volume']+10)
         self.assertEqual(flow['minerIncome'],0)
-        self.assertEqual(flow['reserve'],3)
-        self.assertEqual(flow['buyerSpend'],10)
+        self.assertEqual(flow['reserve'],start['flow']['reserve']+2)
+        self.assertEqual(flow['validatorIncome'],start['flow']['validatorIncome']+1)
+        self.assertEqual(flow['buyerSpend'],start['flow']['buyerSpend']+10)
         self.assertEqual(flow['ledger'][0]['buyer'],buyer.get('/api/state').json()['uid'])
         self.assertNotIn('tier',listing(visitor)[0])
         self.assertEqual(sum('tier' in lead for lead in listing(buyer)),1)
@@ -86,10 +92,23 @@ class Flow(unittest.TestCase):
         self.assertEqual(visitor.get('/api/state').json()['orders'],[])
         self.assertEqual(task(visitor)['revealed'][-1]['proof'],signed['proof'])
         self.assertTrue(operate('audit')['audit']['passed'])
+        with server.database() as connection:
+            ledger=connection.execute('select entry,uid,kind,amount from ledger where entry like ? order by entry',(lead_key+'%',)).fetchall()
+            accounts={uid:(balance,earned,validator_earned) for uid,balance,earned,validator_earned in
+                      connection.execute('select uid,balance,earned,validator_earned from accounts')}
+        by_kind={}
+        for _,_,kind,amount in ledger:
+            by_kind[kind]=by_kind.get(kind,0)+amount
+        self.assertEqual(by_kind,{'buyer':-10,'miner':7,'reserve':2,'validator':1})
+        self.assertEqual(sum(amount for _,_,_,amount in ledger),0)
+        self.assertEqual(accounts[identity][1],start_accounts[identity][1]+7)
+        self.assertEqual(accounts[100][0],start_accounts[100][0]+1)
+        self.assertEqual(accounts[100][2],start_accounts[100][2]+1)
         flow=buyer.get('/api/state').json()['flow']
-        self.assertEqual(flow['settledOrders'],1)
-        self.assertEqual(flow['winningOrders'],1)
-        self.assertEqual(flow['buyerValue'],10)
+        self.assertEqual(flow['settledOrders'],start['flow']['settledOrders']+1)
+        self.assertEqual(flow['winningOrders'],start['flow']['winningOrders']+1)
+        self.assertEqual(flow['buyerValue'],start['flow']['buyerValue']+10)
+        self.assertEqual(flow['buyerLoss'],start['flow']['buyerLoss'])
         self.assertEqual(buyer.post(path,json={'price':10}).status_code,409)
         self.assertAlmostEqual(sum(row['weight'] for row in seller.get('/api/state').json()['miners']),
                                1 if any(row['count'] for row in seller.get('/api/state').json()['miners']) else 0)
@@ -100,6 +119,46 @@ class Flow(unittest.TestCase):
         self.assertTrue(check(server.keys,signed,signatures))
         signed['predictions'][0]['p']=90
         self.assertFalse(check(server.keys,signed,signatures))
+
+    def test_evidence_gates_economy(self):
+        buyer=TestClient(server.app)
+        owner=TestClient(server.app)
+        start=buyer.get('/api/state').json()
+        identifier=owner.post('/api/publish/1',json={}).json()['id']
+        def task(client):
+            return next(item for item in client.get('/api/state').json()['tasks'] if item['id']==identifier)
+        answers=[dict(hs=item['hs'],tier='0',p=50) for item in task(owner)['boq'][:5]]
+        owner.post(f'/api/tasks/{identifier}/submit',json={'version':task(owner)['version'],
+            'bidder':task(owner)['candidates'][0],'predictions':answers,'note':''})
+        owner.post(f'/api/tasks/{identifier}/award',json={'version':task(owner)['version']})
+        lead=next(item for item in buyer.get('/api/state').json()['leads'] if item['task']==identifier)
+        path='/api/unlock/'+lead['key']
+        lead_key=lead['key']
+        self.assertEqual(buyer.post(path,json={'price':10}).status_code,200)
+        self.assertEqual(owner.post(f'/api/tasks/{identifier}/verify',
+                                    json={'version':task(owner)['version']}).status_code,409)
+        with server.database() as connection:
+            before=connection.execute('select count(*) from ledger where entry like ?',(lead_key+'%',)).fetchone()[0]
+        row=next(item for item in buyer.get('/api/state').json()['flow']['ledger'] if item['key']==lead_key)
+        self.assertIsNone(row['hit'])
+        signed=REAL_PROJECTS[1]['signed']
+        buffer=io.StringIO()
+        writer=csv.writer(buffer)
+        writer.writerow(['bill','importer','hs','arrival','units20','units40'])
+        for index,item in enumerate(task(owner)['boq'][:5],1):
+            writer.writerow([f'BL{index}',task(owner)['winner'],item['hs'],signed,0,1])
+        owner.post(f'/api/tasks/{identifier}/evidence',json={'version':task(owner)['version'],
+                                                              'bills':[{'hs':answers[0]['hs']}],'csv':buffer.getvalue()})
+        result=owner.post(f'/api/tasks/{identifier}/verify',json={'version':task(owner)['version']})
+        self.assertEqual(result.status_code,200)
+        self.assertEqual(result.json()['stage'],'settled')
+        with server.database() as connection:
+            after=connection.execute('select count(*) from ledger where entry like ?',(lead_key+'%',)).fetchone()[0]
+        self.assertEqual(after,before)
+        flow=buyer.get('/api/state').json()['flow']
+        self.assertEqual(flow['settledOrders'],start['flow']['settledOrders']+1)
+        row=next(item for item in flow['ledger'] if item['key']==lead_key)
+        self.assertIn(row['hit'],(True,False))
 
 
 if __name__=='__main__':

@@ -68,9 +68,9 @@ function orders(){
     ${card('累计支出',state.flow.buyerSpend,'积分')}
     ${card('核验命中价值',state.flow.buyerValue,'积分')}
     ${card('未命中支出',state.flow.buyerLoss,'积分')}
-    ${card('矿工收入 / 储备',state.flow.minerIncome+' / '+state.flow.reserve,'积分')}
+    ${card('矿工 / 验证 / 储备',state.flow.minerIncome+' / '+state.flow.validatorIncome+' / '+state.flow.reserve,'积分')}
   </div>
-  <div class="flow space">平台总流水 ${state.flow.volume} 积分　·　已核验订单 ${state.flow.settledOrders} 笔　·　命中 ${state.flow.winningOrders} / 未命中 ${state.flow.losingOrders}　·　每笔 70% 归矿工、30% 记储备</div>
+  <div class="flow space">平台总流水 ${state.flow.volume} 积分　·　已核验订单 ${state.flow.settledOrders} 笔　·　命中 ${state.flow.winningOrders} / 未命中 ${state.flow.losingOrders}　·　每笔 70% 归矿工、10% 归验证者、20% 记储备</div>
   ${table(['项目','中标需求方','行业 / 需求物','预测量','支出','状态','交付'],state.orders.map((item,index)=>{
     const task=findTask(item.task);
     return [project(task),item.winner,item.sector+`<small>${nameOf(task,item.hs)} · HS ${item.hs}</small>`,item.tier+' TEU',item.price+' 积分',stages[task.stage],button('order','查看交付文档 →','',index)];
@@ -85,7 +85,7 @@ function cashflow(){
     uid(item.miner),
     item.buyer===state.uid?'我':uid(item.buyer),
     item.price+' 积分',
-    item.share+' / '+item.reserve,
+    item.share+' / '+(item.validatorShare??0)+' / '+item.reserve,
     item.hit===null?tag('待核验','gold'):item.hit?tag('命中 · 买家胜','green'):tag('未命中 · 买家亏',''),
     stamp(item.at)
   ]);
@@ -97,8 +97,8 @@ function cashflow(){
       ${card('平台储备',flow.reserve,'积分')}
       ${card('核验命中率',flow.settledOrders?pct(flow.winningOrders/flow.settledOrders):'待核验')}
     </div>
-    ${table(['任务 / 品类','矿工','买家','成交价','矿工 / 储备','核验结果','成交时间'],rows)}
-    <div class="flow space">定价：历史命中率 ≥ 60% 为 20 积分，否则 10 积分。70% 记矿工收入，30% 记储备。评分与成交量无关。</div>`;
+    ${table(['任务 / 品类','矿工','买家','成交价','矿工 / 验证者 / 储备','核验结果','成交时间'],rows)}
+    <div class="flow space">定价：历史命中率 ≥ 60% 为 20 积分，否则 10 积分。70% 记矿工收入，10% 记验证者收入，20% 记储备。评分与成交量无关。</div>`;
 }
 
 let currentReport=null;
