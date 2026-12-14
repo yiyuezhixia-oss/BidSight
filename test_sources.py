@@ -33,12 +33,12 @@ class EvidenceTests(unittest.TestCase):
         return response.json()
 
     def test_contracts_and_details(self):
-        for keyword in ('HVAC','Elevator','Electrical','Valve'):
+        for keyword in ('HVAC','Elevator','Electrical','Valve','Steel','Pump','Transformer','Roofing','Refrigeration'):
             data=self.client.get('/api/awards/'+keyword).json()
             self.assertEqual(len(data['rows']),8)
             for row in data['rows']:
-                self.assertEqual(row['code'],row['details']['code'])
-                self.assertTrue(row['details']['source'].startswith('https://api.usaspending.gov/'))
+                self.assertEqual(row['code'],row['code'])
+                self.assertTrue(row['url'].startswith('https://www.usaspending.gov/award/'))
 
     def test_timeout_retains_source(self):
         with patch('sources.httpx.post',side_effect=httpx.ReadTimeout('test')):

@@ -79,15 +79,15 @@ export const roles=`<section class="chapter"><div class="inside">
 export const incentive=`<section class="chapter"><div class="inside">
   <div class="tag">04　/　激励与子网</div>
   <h2>成绩决定权重，权重决定奖励。</h2>
-  <p>评分只看核验结果。线索卖不卖得出去，不改变矿工分数。</p>
-  <div class="flow">矿工密封提交 → 验证者核验 → 评分 → 权重 → 奖励　·　买家付费 70% 归矿工 / 30% 记储备</div>
+  <p>评分只看核验结果。资金流单独记账：谁付款、矿工赚多少、储备留多少、核验后谁亏谁赚，逐笔可查。</p>
+  <div class="flow">矿工密封提交 → 验证者核验 → 评分 → 权重 → 奖励　·　买家付费 70% 归矿工 / 30% 记储备　·　核验结果决定买家的预测价值</div>
   <div class="grid">
     <article class="card"><h3><span>01</span>单项得分</h3><p>得分 = 权重 × (2py − p²)。权重 = 顺位衰减 × 品类难度 × 合同规模。p 为置信度，y 为是否命中，高置信误判记负分。</p></article>
     <article class="card"><h3><span>02</span>奖励权重</h3><p>精度 70%、高难度命中 20%、在途信用 10%，三层各自归一后合成，按已结算任务数的平方根收敛。</p></article>
     <article class="card"><h3><span>03</span>多个验证者怎么算</h3><p>按质押 40 / 35 / 25 投票选出规范快照。支持度低于 50% 或最高并列时重采，最多 30 次后作废。各节点独立复算，结果哈希不一致即拒绝结算。</p></article>
     <article class="card"><h3><span>04</span>线索收入</h3><p>历史命中率达到 60% 收 20 积分，否则 10 积分。70% 记入矿工收入，30% 记入储备。售出与否不影响评分。</p></article>
     <article class="card"><h3><span>05</span>接入 Bittensor</h3><p>当前只读 Finney 主网区块，权重向量在本地生成，netuid 为空、未广播。下一步是注册 netuid、验证者独立密钥与质押、set_weights 上链。</p></article>
-    <article class="card"><h3><span>06</span>评审契合</h3><p>对应赛道一的机制设计者、贡献者、验证者三分法。评审四项：成果价值 30%、激励设计 30%、技术架构 20%、执行与演示 20%。</p></article>
+    <article class="card"><h3><span>06</span>经济闭环</h3><p>买家按条付费，矿工即时获得七成，三成进入储备。核验后逐笔回写命中或未命中：命中是买家的预测价值，未命中是买家的实际损失。</p></article>
   </div>
   <a href="#scores">查看当前权重　↗</a></div></section>`;
 

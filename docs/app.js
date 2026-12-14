@@ -54,19 +54,51 @@ function home(){
     <a href="miner.html"><small>02　MINER</small><h2>矿工工作台 ↗</h2><p>在中标前预判采购企业和品类，获取签名回执。</p></a>
     <a href="validator.html"><small>03　VALIDATOR</small><h2>验证者工作台 ↗</h2><p>核对中标记录和提单，复算矿工得分与权重。</p></a>
     </div>
-    <div class="row space"><h2>已核验案例</h2>${nav('scores','查看矿工排名')}</div>
-    ${table(['项目','中标需求方','需求物','验证共识','验证报告'],state.tasks.filter(task=>task.results).slice(0,2).map(task=>[project(task),task.winner,task.boq[0].name+'等 '+task.boq.length+' 项',task.support+'%',button('detail','查看案例 →','',task.id)]))}</div></section>`;
+    <div class="row space"><h2>案例库</h2>${nav('scores','查看矿工排名')}</div>
+    ${table(['项目','中标需求方','需求物','需求方 / 货源验证','状态','验证报告'],state.tasks.slice(0,10).map(task=>[project(task),task.winner,
+      task.boq.slice(0,3).map(item=>item.name).join('、')+'等 '+task.boq.length+' 项',
+      task.source==='USAspending'?'USAspending 合同':'内部清单',stages[task.stage],button('detail',task.results?'查看验证报告 →':'查看任务 →','',task.id)]))}</div></section>`;
   setupStory();
 }
 
 function orders(){
   main.innerHTML=`<div class="tag">BUYER　/　我的采购</div>
   <div class="row"><div><h2>已购买的预测</h2><p>当前余额 ${state.balance} 积分　·　${state.orders.length} 笔订单</p></div>${nav('market','购买新预测')}</div>
+  <div class="stats">
+    ${card('累计支出',state.flow.buyerSpend,'积分')}
+    ${card('核验命中价值',state.flow.buyerValue,'积分')}
+    ${card('未命中支出',state.flow.buyerLoss,'积分')}
+    ${card('矿工收入 / 储备',state.flow.minerIncome+' / '+state.flow.reserve,'积分')}
+  </div>
+  <div class="flow space">平台总流水 ${state.flow.volume} 积分　·　已核验订单 ${state.flow.settledOrders} 笔　·　命中 ${state.flow.winningOrders} / 未命中 ${state.flow.losingOrders}　·　每笔 70% 归矿工、30% 记储备</div>
   ${table(['项目','中标需求方','行业 / 需求物','预测量','支出','状态','交付'],state.orders.map((item,index)=>{
     const task=findTask(item.task);
     return [project(task),item.winner,item.sector+`<small>${nameOf(task,item.hs)} · HS ${item.hs}</small>`,item.tier+' TEU',item.price+' 积分',stages[task.stage],button('order','查看交付文档 →','',index)];
   }))}
   ${state.orders.length?'':'<p>到买家市场按行业选购，解锁的线索会保存在这里。</p>'}`;
+}
+
+function cashflow(){
+  const flow=state.flow;
+  const rows=flow.ledger.map(item=>[
+    `<strong>${item.task}</strong><small>HS ${item.hs}</small>`,
+    uid(item.miner),
+    item.buyer===state.uid?'我':uid(item.buyer),
+    item.price+' 积分',
+    item.share+' / '+item.reserve,
+    item.hit===null?tag('待核验','gold'):item.hit?tag('命中 · 买家胜','green'):tag('未命中 · 买家亏',''),
+    stamp(item.at)
+  ]);
+  main.innerHTML=`<div class="tag">ECONOMY　/　经济流通</div>
+    <div class="row"><div><h2>谁付了，谁赚了</h2><p>资金流按后端订单账本逐笔统计。命中与亏损只有核验完成后才显示。</p></div>${nav('orders','我的采购')}</div>
+    <div class="stats">
+      ${card('总流水',flow.volume,'积分')}
+      ${card('矿工总收入',flow.minerIncome,'积分')}
+      ${card('平台储备',flow.reserve,'积分')}
+      ${card('核验命中率',flow.settledOrders?pct(flow.winningOrders/flow.settledOrders):'待核验')}
+    </div>
+    ${table(['任务 / 品类','矿工','买家','成交价','矿工 / 储备','核验结果','成交时间'],rows)}
+    <div class="flow space">定价：历史命中率 ≥ 60% 为 20 积分，否则 10 积分。70% 记矿工收入，30% 记储备。评分与成交量无关。</div>`;
 }
 
 let currentReport=null;
@@ -142,7 +174,7 @@ function markdown(report){
 function evidence(){
   main.innerHTML=`<div class="tag">VALIDATOR　/　公开证据</div>
   <div class="row"><div><h2>美国联邦采购合同</h2><p>数据源 USAspending.gov　·　GSA　·　2025 年有交易的合同</p></div>
-  <div class="tools"><select id="keyword"><option>HVAC</option><option>Elevator</option><option>Electrical</option><option>Valve</option></select>${portable?'':button('fetch','刷新官方记录','primary')}</div></div>
+  <div class="tools"><select id="keyword"><option>HVAC</option><option>Elevator</option><option>Electrical</option><option>Valve</option><option>Steel</option><option>Pump</option><option>Transformer</option><option>Roofing</option><option>Refrigeration</option></select>${portable?'':button('fetch','刷新官方记录','primary')}</div></div>
   <div class="row" style="margin-top:16px"><p>合同列表 × 授标详情 × 授权提单</p>${button('cases','运行 7 项验证测试')}</div>
   <div id="records"></div>
   <div class="flow space">合同可核对中标方及采购内容。海运进口量需另附提单，证据不足时不计分。</div>`;
@@ -384,7 +416,7 @@ if(bannerNode)bannerNode.hidden=page!=='home';
   }
   if(page==='report'&&findTask(id)?.results) detail(findTask(id),selection);
   else if(page==='doc') documentView(id);
-  else ({__proto__:null,home,market,orders,evidence,tasks,verify:validators,scores,rules}[page]||home)();
+  else ({__proto__:null,home,market,orders,cashflow,evidence,tasks,verify:validators,scores,rules}[page]||home)();
 }
 
 async function refresh(){

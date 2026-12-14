@@ -25,11 +25,11 @@ class Flow(unittest.TestCase):
             self.assertEqual(response.status_code,expected,response.text[:120])
             return response.json()
 
-        answers=[dict(hs=item['hs'],tier='3-9',p=70) for item in task(seller)['boq']]
+        answers=[dict(hs=item['hs'],tier='3-9',p=70) for item in task(seller)['boq'][:5]]
         real=next(row for row in seller.get('/api/state').json()['tasks'] if row['id']==identifier)['source']
         self.assertEqual(real,'USAspending')
         operate('submit',409,predictions=answers[:2])
-        operate('submit',409,predictions=answers+[answers[0]])
+        operate('submit',409,predictions=answers+[dict(answers[0],hs=answers[0]['hs'])])
         operate('submit',409,predictions=[dict(answer,p=77) for answer in answers])
         signed=operate('submit',predictions=answers)['mine']
         operate('submit',409,predictions=answers)
@@ -42,7 +42,7 @@ class Flow(unittest.TestCase):
         buffer=io.StringIO()
         writer=csv.writer(buffer)
         writer.writerow(['bill','importer','hs','arrival','units20','units40'])
-        for index,(hs,teu) in enumerate([('841583',3),('842810',6),('853710',9),('848180',6),('730890',6)],1):
+        for index,(hs,teu) in enumerate([(item['hs'],index*3) for index,item in enumerate(task(seller)['boq'][:5],1)],1):
             writer.writerow([f'BL{index}',task(seller)['winner'],hs,signed_at,0,teu])
         bills=buffer.getvalue()
         with server.database() as connection:
@@ -66,6 +66,12 @@ class Flow(unittest.TestCase):
             self.assertEqual(buyer.post(path,json={'price':10}).status_code,200)
         self.assertEqual(buyer.get('/api/state').json()['balance'],490)
         self.assertEqual(seller.get('/api/state').json()['income'],7)
+        flow=buyer.get('/api/state').json()['flow']
+        self.assertEqual(flow['volume'],10)
+        self.assertEqual(flow['minerIncome'],0)
+        self.assertEqual(flow['reserve'],3)
+        self.assertEqual(flow['buyerSpend'],10)
+        self.assertEqual(flow['ledger'][0]['buyer'],buyer.get('/api/state').json()['uid'])
         self.assertNotIn('tier',listing(visitor)[0])
         self.assertEqual(sum('tier' in lead for lead in listing(buyer)),1)
         self.assertEqual(listing(buyer)[0]['p'],70)
@@ -80,6 +86,10 @@ class Flow(unittest.TestCase):
         self.assertEqual(visitor.get('/api/state').json()['orders'],[])
         self.assertEqual(task(visitor)['revealed'][-1]['proof'],signed['proof'])
         self.assertTrue(operate('audit')['audit']['passed'])
+        flow=buyer.get('/api/state').json()['flow']
+        self.assertEqual(flow['settledOrders'],1)
+        self.assertEqual(flow['winningOrders'],1)
+        self.assertEqual(flow['buyerValue'],10)
         self.assertEqual(buyer.post(path,json={'price':10}).status_code,409)
         self.assertAlmostEqual(sum(row['weight'] for row in seller.get('/api/state').json()['miners']),
                                1 if any(row['count'] for row in seller.get('/api/state').json()['miners']) else 0)

@@ -81,7 +81,7 @@ with database() as initial:
     keys = {name:Ed25519PrivateKey.from_private_bytes(vault.decrypt(seed))
             for name,seed in initial.execute('select name,seed from validators')}
     if not initial.execute('select count(*) from projects').fetchone()[0]:
-        for keyword in ('HVAC','Elevator','Electrical','Valve'):
+        for keyword in ('HVAC','Elevator','Electrical','Valve','Steel','Pump','Transformer','Roofing','Refrigeration'):
             awards(keyword)
         for index in range(len(PROJECTS)):
             sample = create_task(1001+index,index,keys)
@@ -161,6 +161,39 @@ def deliver(task, entry, item, price, bought):
                 contact=f"procurement+{task['id'].lower()}@example.com")
 
 
+def economy(connection, uid, purchases):
+    ledger=[]
+    rows=connection.execute('select task,miner,hs,price,share,reserve,at,key,buyer from orders order by at desc').fetchall()
+    for identifier,miner,hs,cost,share,reserve,at,key,buyer in rows:
+        result=None
+        try:
+            task=get_task(connection,identifier)
+            result=next((item for item in task.get('results',[]) if item['uid']==miner),None)
+        except HTTPException:
+            pass
+        hit=None
+        if result:
+            line=next((line for line in result['lines'] if line['hs']==hs),None)
+            hit=line['hit'] if line else None
+        ledger.append(dict(key=key,task=identifier,miner=miner,hs=hs,buyer=buyer,
+                           price=cost,share=share,reserve=reserve,at=at,hit=hit))
+    income=sum(row['share'] for row in ledger if row['miner']==uid)
+    spend=sum(row['price'] for row in ledger if row['buyer']==uid)
+    hits=[row for row in ledger if row['hit'] is not None]
+    return dict(
+        ledger=ledger,
+        buyerSpend=spend,
+        buyerValue=sum(row['price'] for row in ledger if row['buyer']==uid and row['hit']),
+        buyerLoss=sum(row['price'] for row in ledger if row['buyer']==uid and row['hit'] is False),
+        minerIncome=income,
+        reserve=sum(row['reserve'] for row in ledger),
+        volume=sum(row['price'] for row in ledger),
+        settledOrders=len(hits),
+        winningOrders=sum(1 for row in hits if row['hit']),
+        losingOrders=sum(1 for row in hits if not row['hit']),
+        priceTiers={'high':20,'standard':10,'split':[7,3]})
+
+
 @app.post('/api/unlock/{key}')
 def unlock(key:str, request:Request, payload:dict):
     buyer=request.state.uid
@@ -200,7 +233,7 @@ def state(request:Request):
             purchases.append(deliver(task, entry, item, cost, at))
             orders[(identifier,miner,hs)]=cost
         balance=connection.execute('select balance from accounts where uid=?',(uid,)).fetchone()[0]
-        income=connection.execute('select coalesce(sum(share),0) from orders where miner=?',(uid,)).fetchone()[0]
+        flow=economy(connection,uid,purchases)
     miners=standings(tasks)
     prices={row['uid']:price(row) for row in miners}
     leads=[]
@@ -219,7 +252,7 @@ def state(request:Request):
                     lead.update(next(order for order in purchases if (order['task'],order['uid'],order['hs'])==(task['id'],entry['uid'],code)))
                 leads.append(lead)
     return dict(tasks=[visible(task,uid) for task in tasks],
-                miners=miners, orders=purchases, leads=leads, balance=balance, income=income,uid=uid,tiers=TIERS,model=MODEL,
+                miners=miners, orders=purchases, leads=leads, balance=balance, income=flow['minerIncome'],flow=flow,uid=uid,tiers=TIERS,model=MODEL,
                 configured=bool(os.getenv('DEEPSEEK_API_KEY')),
                 validators={name:key.public_key().public_bytes_raw().hex() for name,key in keys.items()},
                 templates=[project[0] for project in PROJECTS])

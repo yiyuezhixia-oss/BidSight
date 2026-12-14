@@ -58,7 +58,9 @@ news_file=base/'News.json'
 news_snapshot=json.loads(news_file.read_text(encoding='utf8')) if news_file.exists() else {}
 for hs,query in {
     '841583':'US HVAC equipment imports','842810':'US elevator imports','853710':'US electrical equipment imports',
-    '848180':'US industrial valve imports','730890':'US steel imports'}.items():
+    '848180':'US industrial valve imports','730890':'US steel imports','841370':'US industrial pump imports',
+    '850422':'US power transformer imports','850131':'US industrial motor imports','730840':'US roofing steel imports',
+    '841850':'US refrigeration equipment imports'}.items():
     try:
         fresh=refresh_news(hs,query)
         if fresh: news_snapshot[hs]=fresh

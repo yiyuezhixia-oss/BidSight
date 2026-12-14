@@ -1,0 +1,70 @@
+{
+  "rows": [
+    {
+      "code": "47QSWC22C0001",
+      "winner": "ICU MEDICAL SALES, INC.",
+      "start": "2022-09-30",
+      "description": "VISN 12 LARGE VOLUME AND PCA SMART INFUSION PUMPS",
+      "amount": 5945598.82,
+      "url": "https://www.usaspending.gov/award/CONT_AWD_47QSWC22C0001_4732_-NONE-_-NONE-"
+    },
+    {
+      "code": "47QSWC24F0096",
+      "winner": "PD POWER SYSTEMS, LLC",
+      "start": "2024-07-31",
+      "description": "CALL ORDER SECONDARY DISTRIBUTION CENTER SDC",
+      "amount": 2098875.28,
+      "url": "https://www.usaspending.gov/award/CONT_AWD_47QSWC24F0096_4732_47QSWC20A0016_4732"
+    },
+    {
+      "code": "47PM0124C0007",
+      "winner": "DW SOLUTIONS, LLC",
+      "start": "2024-07-31",
+      "description": "REPLACEMENT OF FCU DISTRIBUTION SYSTEM, WATER PUMPS & PIPING, AND EXPANSION TANK AT 717 MADISON PLACE NW, WASHINGTON, D.C. 20005",
+      "amount": 2015295.0,
+      "url": "https://www.usaspending.gov/award/CONT_AWD_47PM0124C0007_4740_-NONE-_-NONE-"
+    },
+    {
+      "code": "47PF0023C0019",
+      "winner": "DAWN INCORPORATED",
+      "start": "2023-03-28",
+      "description": "AWARD FOR CONTRACT 47PF0023C0019 EMERGENCY GENERATOR AND FIRE PUMP REPLACEMENT FOR THE WALTER H. RICE FEDERAL BUILDING AND U.S. COURTHOUSE LOCATED AT 200 WEST 2ND STREET IN DAYTON, OHIO 45402.",
+      "amount": 1818192.94,
+      "url": "https://www.usaspending.gov/award/CONT_AWD_47PF0023C0019_4740_-NONE-_-NONE-"
+    },
+    {
+      "code": "47PC0224C0009",
+      "winner": "MULTI AIR SERVICES ENGINEERS, CORP",
+      "start": "2024-07-15",
+      "description": "REPLACE 3 TRANE, CGAM 130F 2F02 XXB2 A1A1, 130 TONS, OUTDOOR, HIGH EFFICIENCY CHILLERS, 3 EXISTING BELL AND GOSSETT, AS70, 10 HPS, CHILLERS PUMPS, AND VFDS BY SIMILAR CAPACITY UNITS. JOSE V. TOLEDO USC LOCATED AT 300 RECINTO SUR ST, SJ, PR 00901.",
+      "amount": 1708655.56,
+      "url": "https://www.usaspending.gov/award/CONT_AWD_47PC0224C0009_4740_-NONE-_-NONE-"
+    },
+    {
+      "code": "47PB0024F0309",
+      "winner": "TRANE U.S. INC.",
+      "start": "2024-06-14",
+      "description": "DESIGN - BUILD CONSTRUCTION CONTRACT FOR REMOVAL AND REPLACEMENT OF TWO PUMPS AND TWO CHILLERS AT THE PROVIDENCE RHODE ISLAND FEDERAL COURTHOUSE. THE CONTRACTOR IS REQUIRED TO DESIGN A SYSTEM TO COOL THE BUILDING FOR THE 2025 COOLING SYSTEM.",
+      "amount": 1482340.0,
+      "url": "https://www.usaspending.gov/award/CONT_AWD_47PB0024F0309_4740_47QSWA20D002A_4732"
+    },
+    {
+      "code": "47QMCE25FM623",
+      "winner": "FEDERAL CONTRACTS LLC",
+      "start": "2025-06-23",
+      "description": "SHORT TERM RENTAL OF EQUIPMENT",
+      "amount": 1459605.0,
+      "url": "https://www.usaspending.gov/award/CONT_AWD_47QMCE25FM623_4732_GS03F113DA_4732"
+    },
+    {
+      "code": "47PF0021F0888",
+      "winner": "TROOP CONTRACTING INC",
+      "start": "2021-07-15",
+      "description": "THIS AWARD IS FOR THE REPAIR OF COMPONENTS IN THE FIRE PUMP ROOM AT THE HAROLD WASHINGTON SOCIAL SECURITY ADMINISTRATION CENTER IN CHICAGO, IL",
+      "amount": 1340291.25,
+      "url": "https://www.usaspending.gov/award/CONT_AWD_47PF0021F0888_4740_47PF0019D0034_4740"
+    }
+  ],
+  "at": "2026-12-14T06:27:00.968940+00:00",
+  "mode": "live"
+}

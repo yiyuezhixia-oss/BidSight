@@ -16,5 +16,5 @@ with tempfile.TemporaryDirectory() as storage:
         connection.execute("insert into accounts values(100,'example',500)")
     example=server.state(SimpleNamespace(state=SimpleNamespace(uid=100)))
     assert not example['orders'] and not example['configured']
-    data={'state':example,'weights':server.weights(),'awards':{key:awards(key) for key in ['HVAC','Elevator','Valve','Electrical']}}
+    data={'state':example,'weights':server.weights(),'awards':{key:awards(key) for key in ['HVAC','Elevator','Valve','Electrical','Steel','Pump','Transformer','Roofing','Refrigeration']}}
     (base/'docs/preview.json').write_text(json.dumps(data,ensure_ascii=False,separators=(',',':')),encoding='utf8')

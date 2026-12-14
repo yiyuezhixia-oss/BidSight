@@ -85,7 +85,7 @@
         "date": "Tue, 28 Jul 2026 07:00:00 GMT"
       }
     ],
-    "at": "2026-12-13T17:49:21.080137+00:00"
+    "at": "2026-12-13T17:50:20.863061+00:00"
   },
   "842810": {
     "mode": "live",
@@ -129,7 +129,7 @@
         "date": "Fri, 09 Oct 2026 07:00:00 GMT"
       }
     ],
-    "at": "2026-12-13T17:49:13.548399+00:00"
+    "at": "2026-12-13T17:50:13.611734+00:00"
   },
   "848180": {
     "mode": "live",
@@ -173,6 +173,50 @@
         "date": "Tue, 30 Jun 2026 07:00:00 GMT"
       }
     ],
-    "at": "2026-12-13T17:49:28.717886+00:00"
+    "at": "2026-12-13T17:50:26.208584+00:00"
+  },
+  "841583": {
+    "mode": "live",
+    "provider": "Google News",
+    "query": "US HVAC equipment imports",
+    "items": [
+      {
+        "title": "New Tariffs Could Increase HVAC Equipment and Components Costs - ACHR News",
+        "link": "https://news.google.com/rss/articles/CBMipgFBVV95cUxOVVhPSXRJZEpFZi1mYkZ4bldOLXJrbWNKbmczWjAzR1I1ekNSS2VXYkhKREVtODJzZ29UeWctRU50QllWMlA3YmpESUUwTzdHUi1CQWgtMHhGdFNVN2dBczYxRnhscmxlbUFxM21fb1ZBenNhZm5PTzNGMVVLbGIzVk50MUFhYU1XQTYzYWNTVVJneDNmdWo5TU1zV3hlTWc5Y21RUXBR?oc=5",
+        "source": "ACHR News",
+        "date": "Wed, 29 Jul 2026 07:00:00 GMT"
+      },
+      {
+        "title": "Trump tweaks steel, aluminum, copper tariffs, impacting some HVAC units - Facilities Dive",
+        "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxOSVZrdWRqeTNWZnVCNzE4N3h0R25WN2NVX1Bjc2hhNWNzRXRlUDB5bUwzVDZvY29JVXhHbWVONm54c2Y4OFpwTjItMXZDdDgwMERJTV9EVU54UXpreDRUcXpSa09JY2llVmpRYXBEU3JiMGkwcXp0b3lhMkxPRFpJMHR5VzBLMVY4VHhqVXFxMzhZLThKY1NENkJKWklfVktycm5HeUlZdXZzU3ZUX04tTTZR?oc=5",
+        "source": "Facilities Dive",
+        "date": "Thu, 04 Jun 2026 07:00:00 GMT"
+      },
+      {
+        "title": "President Trump Reduces Section 232 Tariffs on Certain Agricultural, Mobile Industrial, and HVAC Equipment [UPDATED June 5, 2026 with CSMS Instructions] - JD Supra",
+        "link": "https://news.google.com/rss/articles/CBMihAFBVV95cUxNX2JTMUxkTzU3THRuUjFHT1d3eVRHMkN1dVJmUS05Q1NiaFBydU9Od1FmaThXVjNubDhuLW1FZlVZSEc0UUxMOWk5aTlXdmFnQXlaLTBkUUFjX2F6bUNXYlYzZEg4ZGw1NkZZcmxvSlNwdk5mSURYRV95MzRWVzUycUNXZUw?oc=5",
+        "source": "JD Supra",
+        "date": "Mon, 08 Jun 2026 07:00:00 GMT"
+      },
+      {
+        "title": "After court nixed Trump's import surcharge, US tariffs on 60 countries could raise HVAC costs - The Cool Down",
+        "link": "https://news.google.com/rss/articles/CBMigAFBVV95cUxOWV9sakprbFotTTM1VF85UWxLUDNfemJzdUNYd1g1ZkpXRkEtaDEtMDNETkxkeFNQSG5VN0s3TFlHYmFWYnV6aXFSSWFxZlZ6MXNSQ1Z5NC1Bc19CdmlQekZNb2pXZy1FY2xOOHhWTTd4U0NPemFZaUtabm1DbzdZWQ?oc=5",
+        "source": "The Cool Down",
+        "date": "Mon, 03 Aug 2026 07:00:00 GMT"
+      },
+      {
+        "title": "Trump Tariff Change Could Make Air Conditioner Repairs, Replacements More Expensive Just As Summer Heat Arrives - Yahoo Finance",
+        "link": "https://news.google.com/rss/articles/CBMimgFBVV95cUxOeGxIZjQ0cDlRcVJrOHRaUmNvdUZQMkpIa1hSYzVsMzQxTUNuaThzcG9VWVE2eVZKY1ltR2hzMTNNVUVFbGFNUXNsNGp5WGtpZlVVNEtPeEJsZXg2cjVyQWI3TjFmUG9FTF9OcnExUjQ2bGI1NDRBRng0YVg5Q2x6RTQ2eUZ1M3FSd0Z2bDF4eG5HajBfX1o4c0F3?oc=5",
+        "source": "Yahoo Finance",
+        "date": "Tue, 02 Jun 2026 07:00:00 GMT"
+      },
+      {
+        "title": "Trump rolls back tariffs on farm equipment, HVAC systems - The Center Square",
+        "link": "https://news.google.com/rss/articles/CBMilAFBVV95cUxQZVhwVThJQVZ4SXRiTHVpdlViT0tTZ2c4TlBYVHVrLWp3R04tbWtCc210VTc5QkFXWFVxSTlNZHFNckNqOEk5X19CSDZzNnV2a1Fka1ZUdDZTR3pTaFpnZ2ptdnNVVDY5SUV3VEIzYkF5eHhkRVIwZzJjRm5kRFIwbWlOaGw3SFEtN0dXOFZSSVZXTkxt0gGaAUFVX3lxTE1CS0V0bF9NcTZwZ1lRcUFjTGE1S3ZEMHdQWUY4dzYtZ3NEOF82NHdvRW85QTdLcWc2UF90M20xWkZ2U0J5Q3J6NHRmcU9kZHhaNk8wRURDaDV5b0Y2N2k1dW1yZTdMUGNUaTE5Z2NzZUtiNEZGb3hsN0lwam1aYjZaSzBrOVlIdUpybzkxc0luM0hlMWVFRGJjREE?oc=5",
+        "source": "The Center Square",
+        "date": "Tue, 02 Jun 2026 07:00:00 GMT"
+      }
+    ],
+    "at": "2026-12-13T17:50:06.344306+00:00"
   }
 }

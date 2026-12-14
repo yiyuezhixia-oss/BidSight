@@ -22,7 +22,7 @@ news_cache = {}
 
 @router.get('/api/awards/{keyword}')
 def awards(keyword:str,refresh:bool=False):
-    require(keyword in ('HVAC','Elevator','Electrical','Valve'),'未知品类')
+    require(keyword in ('HVAC','Elevator','Electrical','Valve','Steel','Pump','Transformer','Roofing','Refrigeration'),'未知品类')
     source=Path(__file__).with_name(keyword+'.json')
     cached=json.loads(source.read_text(encoding='utf-8')) if source.exists() else None
     path=Path(__file__).with_name('contract-details.json')
