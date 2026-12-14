@@ -41,7 +41,7 @@
         "date": "Mon, 07 Dec 2026 22:12:02 GMT"
       }
     ],
-    "at": "2026-12-14T07:04:52.232367+00:00"
+    "at": "2026-12-14T07:31:06.280117+00:00"
   },
   "853710": {
     "mode": "live",
@@ -85,7 +85,7 @@
         "date": "Tue, 28 Jul 2026 07:00:00 GMT"
       }
     ],
-    "at": "2026-12-14T07:04:24.671236+00:00"
+    "at": "2026-12-14T07:30:45.615141+00:00"
   },
   "842810": {
     "mode": "live",
@@ -129,7 +129,7 @@
         "date": "Thu, 07 May 2026 07:00:00 GMT"
       }
     ],
-    "at": "2026-12-14T07:04:15.481942+00:00"
+    "at": "2026-12-14T07:25:21.551805+00:00"
   },
   "848180": {
     "mode": "live",
@@ -173,7 +173,7 @@
         "date": "Tue, 30 Jun 2026 07:00:00 GMT"
       }
     ],
-    "at": "2026-12-14T07:04:38.039830+00:00"
+    "at": "2026-12-14T07:30:57.188976+00:00"
   },
   "841583": {
     "mode": "live",
@@ -217,7 +217,7 @@
         "date": "Thu, 25 Jun 2026 07:00:00 GMT"
       }
     ],
-    "at": "2026-12-14T07:04:04.471494+00:00"
+    "at": "2026-12-14T07:25:11.411876+00:00"
   },
   "850131": {
     "mode": "live",
@@ -261,7 +261,7 @@
         "date": "Fri, 17 Apr 2026 07:00:00 GMT"
       }
     ],
-    "at": "2026-12-14T07:05:31.408218+00:00"
+    "at": "2026-12-14T07:31:42.519337+00:00"
   },
   "841850": {
     "mode": "live",
@@ -305,13 +305,19 @@
         "date": "Fri, 03 Jul 2026 07:00:00 GMT"
       }
     ],
-    "at": "2026-12-14T07:05:48.548549+00:00"
+    "at": "2026-12-14T07:26:37.866341+00:00"
   },
   "841370": {
     "mode": "live",
     "provider": "Google News",
     "query": "US industrial pump imports",
     "items": [
+      {
+        "title": "LNG Pumps Market in Canada: Size, Trends and Forecast to 2035 - IndexBox",
+        "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxPX3haM0l4YjhJY0FBZnF0MG9BNW5fVFRhTFNvZ2dtemtZeDVLN01VcnpLMXJiVHp3OHRXTy1GNnBYMTA4VVFIV3J0N2pqUWRtWWtzMl9rOGUtTnZvNWFhcXRCekJhbTN1cE5GWHk4dlFEczlDRGlNYmloRmxuaHJ5TmVxR3JxR0x0dnFCN1RpOVlUNUJ5Z1FMZXFlSVpIZw?oc=5",
+        "source": "IndexBox",
+        "date": "Sat, 12 Dec 2026 08:00:00 GMT"
+      },
       {
         "title": "Top 10 Gear Pumps Manufacturers and Suppliers: 2026 Comparison Guide - Thomasnet",
         "link": "https://news.google.com/rss/articles/CBMijAFBVV95cUxPYUFneGpWYUJuUmdPNXNHeVdoSU5Tc2NBcWotblFvSk1FVFQ5QXc2MkNXMDVMVkFhSFNvODU2dUQ2azRGUnpaYm1YZ0ZEWWp4MGprV0FTMjh5QkVTalhrZTdBUlVxOVNoOGNNS09qRUd2bGxkTnJBMHZQUlZwS0ZiMVRaV25ZUWNuMW9Veg?oc=5",
@@ -341,15 +347,9 @@
         "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxPSkdiTEJXaWhFZ0FZSEd3b0pycHhNRkM1emdha0NZbjlRQmViWDFpSklQNTBkN1NBRGk5cUgydTdPM2psVmtoY2F2UUZ5ZDBMNXJpbmdWdDFnVlp0TkluOTdQRk1RbGVJRGdZcHY4eDNicGVCVDlrcG1SeTFvWUJoRVhKdkJpSU1rRmxZUkxKQnA1eHdvdTBNTGhrY0ZrZw?oc=5",
         "source": "Canary Media",
         "date": "Wed, 29 Jul 2026 07:00:00 GMT"
-      },
-      {
-        "title": "Tariff Pass-Through and the Energy Shock: Why the Pump Has Weighed on Inflation More Than Customs - economy.ac",
-        "link": "https://news.google.com/rss/articles/CBMiWkFVX3lxTFA3M1c1dkdwOGpkSVNsQ2dCcDNrSExwMXREN3JTNzNhakkwOFRWczkwYUFvT0ZIcXlXYzJ3UHItSEFUV3d5ZXkyRTNHbHFnc2FaN252UThPeXNGQQ?oc=5",
-        "source": "economy.ac",
-        "date": "Wed, 14 Oct 2026 07:00:00 GMT"
       }
     ],
-    "at": "2026-12-14T07:05:11.137490+00:00"
+    "at": "2026-12-14T07:31:18.526729+00:00"
   },
   "850422": {
     "mode": "live",
@@ -393,7 +393,7 @@
         "date": "Tue, 05 May 2026 07:00:00 GMT"
       }
     ],
-    "at": "2026-12-14T06:44:57.846225+00:00"
+    "at": "2026-12-14T07:31:27.208830+00:00"
   },
   "730840": {
     "mode": "live",
@@ -437,6 +437,6 @@
         "date": "Wed, 09 Sep 2026 07:00:00 GMT"
       }
     ],
-    "at": "2026-12-14T07:05:39.949117+00:00"
+    "at": "2026-12-14T07:31:50.295945+00:00"
   }
 }

@@ -331,7 +331,7 @@ function validators(){
   main.innerHTML=`<div class="tag">VALIDATOR　/　验证者</div>
     <div class="row"><div><h2>验证中心</h2>${nav('evidence','查询真实中标合同与核对提单')}<p>中标后开放线索，满 45 天按到港提单复核。</p></div>${button('refresh','刷新')}</div>
     ${table(['任务','预测数','签名节点','阶段','流程时钟','提单'],pending.map(task=>[
-      project(task),task.participants,Object.keys(task.proofs[0].signatures).length+' / 3',stages[task.stage],
+      project(task),task.participants,(task.proofs.length?Object.keys(task.proofs[0].signatures).length:0)+' / 3',stages[task.stage],
       !task.canAdvance?'仅发布者可操作':task.stage==='open'?button('award','公布中标方','',''+task.id):
       button('verify',task.stage==='pending'?'重采快照':'推进至第 45 天并核验','primary',task.id),
       task.stage==='awarded'?button('evidence','上传 CSV','',task.id):task.billReport?task.billReport.total+' TEU':'待公布'
@@ -583,20 +583,23 @@ document.addEventListener('click',async event=>{
     target.textContent=original;
   }
 });
+let booted=false;
 if(portable){
   const waiting=()=>{
-    const landing=!location.hash||location.hash==='#home';
+    if(booted)return;
+    const role=document.body.dataset.role;
+    const landing=!role&&(!location.hash||location.hash==='#home');
     document.documentElement.classList.toggle('story',landing);
     const waitingBanner=$('#banner');
     if(waitingBanner)waitingBanner.hidden=!landing;
-    $('#account').textContent='加载本地核验引擎…';
-    main.innerHTML='<p class="space">正在启动浏览器中的 Python 工作台，首次加载约 18 MB…</p>';
+    $('#account').textContent=role?'初始化工作台…':'加载本地核验引擎…';
+    if(!role)main.innerHTML='<p class="space">正在启动浏览器中的 Python 工作台，首次加载约 18 MB…</p>';
     if(landing)setupStory();
   };
   waiting();
   window.addEventListener('hashchange',()=>{if(!state){waiting();window.scrollTo(0,0)}});
 }
-refresh().catch(error=>{
+refresh().then(()=>{booted=true}).catch(error=>{
   $('#account').textContent='加载失败';
   main.textContent='获取数据失败 · '+error.message;
 });

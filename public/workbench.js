@@ -22,6 +22,12 @@ if (main) {
   hero.className = 'hero';
   hero.innerHTML = `<div class="tag">${config.tag}</div><h1>${config.title}</h1><p>${config.text}</p>`;
   main.before(hero);
+  main.innerHTML = `<section class="chapter visible"><div class="inside">
+    <div class="tag">${role === 'miner' ? 'READY' : 'VERIFY'}</div>
+    <h2>${role === 'miner' ? '预测任务已就绪' : '验证任务已就绪'}</h2>
+    <p>${role === 'miner' ? '正在同步本机账本与真实中标合同，任务列表会在数据就绪后直接出现。' : '正在同步 USAspending 合同与提单核验规则，验证中心会在数据就绪后直接出现。'}</p>
+    <div class="stats"><article class="card"><p>数据源</p><b>USAspending<em>已接入</em></b></article><article class="card"><p>账本</p><b>本地后端<em>已接入</em></b></article></div>
+  </div></section>`;
 }
 
 const start = () => {
